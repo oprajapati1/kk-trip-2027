@@ -9,7 +9,6 @@ export default function Journal() {
   const { journal, addJournal } = useAppStore()
   const [text, setText] = useState('')
   const [emoji, setEmoji] = useState('')
-  const mono = { fontFamily: 'Courier New, monospace' }
 
   function handleAdd() {
     if (!text.trim()) return
@@ -49,7 +48,6 @@ export default function Journal() {
             fontSize: 13,
             fontFamily: 'Georgia, serif',
             lineHeight: 1.7, resize: 'none', outline: 'none',
-            letterSpacing: 'normal',
           }}
         />
         <button
@@ -59,8 +57,8 @@ export default function Journal() {
             marginTop: 8, padding: '6px 16px', borderRadius: 7,
             background: text.trim() ? theme.primary : theme.surface,
             border: `1px solid ${text.trim() ? theme.primary : theme.border}`,
-            color: text.trim() ? '#000' : theme.muted,
-            fontFamily: 'Courier New, monospace', fontSize: 9,
+            color: text.trim() ? theme.onPrimary : theme.muted,
+            fontSize: 12,
             cursor: text.trim() ? 'pointer' : 'default',
           }}
         >Save</button>
@@ -74,8 +72,8 @@ export default function Journal() {
             borderRadius: 10, padding: 12,
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, alignItems: 'center' }}>
-              <span style={{ ...mono, fontSize: 8, color: theme.muted, letterSpacing: 1 }}>
-                {new Date(entry.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}
+              <span style={{ fontSize: 12, color: theme.muted }}>
+                {new Date(entry.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
               </span>
               {entry.emoji && <span style={{ fontSize: 17 }}>{entry.emoji}</span>}
             </div>

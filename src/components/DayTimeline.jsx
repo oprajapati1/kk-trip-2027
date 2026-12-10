@@ -13,7 +13,6 @@ export default function DayTimeline() {
   const selectDay = (d) => { setSelectedDay(d); if (d) setActivePanel('today') }
   const scrollRef = useRef(null)
   const { date: today } = useTripNow()
-  const mono = { fontFamily: 'Courier New, monospace' }
 
   // Scroll active/today chip into view on mount
   useEffect(() => {
@@ -43,8 +42,8 @@ export default function DayTimeline() {
             onClick={() => selectDay(isSelected ? null : day.date)}
             style={{
               flexShrink: 0, width: 42, padding: '5px 3px', borderRadius: 8,
-              background: isSelected ? `${color}28` : isToday ? `${color}10` : 'rgba(255,255,255,0.04)',
-              border: `1px solid ${isSelected ? `${color}88` : isToday ? `${color}44` : 'rgba(255,255,255,0.07)'}`,
+              background: isSelected ? `${color}28` : isToday ? `${color}10` : theme.chipBg,
+              border: `1px solid ${isSelected ? `${color}88` : isToday ? `${color}44` : theme.border}`,
               color: isSelected ? color : isToday ? color : theme.muted,
               cursor: 'pointer', textAlign: 'center',
               boxShadow: isToday && !isSelected ? `0 0 0 2px ${color}33` : 'none',
@@ -52,8 +51,8 @@ export default function DayTimeline() {
               transition: theme.animations ? 'all 0.2s cubic-bezier(0.34,1.56,0.64,1)' : 'none',
             }}
           >
-            <div style={{ ...mono, fontSize: 11, fontWeight: isSelected ? 600 : 400, lineHeight: 1 }}>{day.dayNum}</div>
-            <div style={{ ...mono, fontSize: 7, opacity: 0.65, marginTop: 1 }}>
+            <div style={{ fontSize: 12, fontWeight: isSelected ? 600 : 400, lineHeight: 1 }}>{day.dayNum}</div>
+            <div style={{ fontSize: 12, opacity: 0.65, marginTop: 1 }}>
               {new Date(day.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })}
             </div>
           </button>

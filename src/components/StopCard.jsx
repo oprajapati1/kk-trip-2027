@@ -1,15 +1,15 @@
 import { IconClock, IconTicket, IconTrain, IconBulb, IconNavigation, IconMap } from '@tabler/icons-react'
 import { useTheme } from '../theme/useTheme'
-import { iconFor } from './icons'
+import { TypeIcon } from './icons'
 import { mapsLinks } from '../data/mapsLinks'
 
-function Chip({ icon: Icon, children, theme }) {
+function Chip({ icon, children, theme }) {
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: 4, borderRadius: 99, padding: '3px 9px',
       fontSize: 12, background: theme.chipBg, color: theme.chipText, lineHeight: 1.4,
     }}>
-      <Icon size={13} stroke={1.8} aria-hidden="true" />{children}
+      {icon}{children}
     </span>
   )
 }
@@ -18,10 +18,9 @@ function Chip({ icon: Icon, children, theme }) {
 // tip, and buttons that open it in Google Maps (and Naver Map in Korea).
 export default function StopCard({ pin, phaseKey, when }) {
   const theme = useTheme()
-  const Icon = iconFor(pin.type)
   const tone = theme.typeColor(pin.type)
   const links = mapsLinks(pin, phaseKey)
-  const chips = [pin.hours && { icon: IconClock, text: pin.hours }, pin.cost && { icon: IconTicket, text: pin.cost }].filter(Boolean)
+  const chips = [pin.hours && { icon: <IconClock size={13} stroke={1.8} aria-hidden="true" />, text: pin.hours }, pin.cost && { icon: <IconTicket size={13} stroke={1.8} aria-hidden="true" />, text: pin.cost }].filter(Boolean)
 
   return (
     <div style={{ background: theme.card, border: `1px solid ${theme.border}`, borderRadius: 16, padding: '12px 14px' }}>
@@ -30,7 +29,7 @@ export default function StopCard({ pin, phaseKey, when }) {
           width: 34, height: 34, borderRadius: '50%', flexShrink: 0, background: tone.bg, color: tone.fg,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
-          <Icon size={18} stroke={1.8} aria-hidden="true" />
+          <TypeIcon type={pin.type} size={18} stroke={1.8} aria-hidden="true" />
         </div>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: theme.text, lineHeight: 1.3 }}>{pin.name}</div>

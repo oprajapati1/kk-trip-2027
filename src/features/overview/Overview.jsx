@@ -22,7 +22,6 @@ export default function Overview() {
   const theme = useTheme()
   const { selectedDay, setSelectedDay, setActivePanel } = useAppStore()
   const { date: today } = useTripNow()
-  const mono = { fontFamily: 'Courier New, monospace' }
 
   const rendered = DAILY_LOCATIONS.map(day => ({ kind: 'day', day }))
 
@@ -33,7 +32,7 @@ export default function Overview() {
 
   return (
     <div style={{ padding: '16px 12px 80px' }}>
-      <div style={{ ...mono, fontSize: 8, letterSpacing: 2, color: theme.muted, marginBottom: 14, padding: '0 4px' }}>
+      <div style={{ fontSize: 12, color: theme.muted, marginBottom: 14, padding: '0 4px' }}>
         {TRIP.dayCount} DAYS · MAY 27 → JUNE 12
       </div>
 
@@ -62,18 +61,18 @@ export default function Overview() {
             >
               <div style={{ width: 4, background: color, borderRadius: 2, flexShrink: 0 }} />
               <div style={{ width: 44, flexShrink: 0, textAlign: 'left' }}>
-                <div style={{ ...mono, fontSize: 14, fontWeight: 700, color: isToday ? color : theme.text, lineHeight: 1 }}>{day.dayNum}</div>
-                <div style={{ ...mono, fontSize: 8, color: theme.muted, marginTop: 3, letterSpacing: 1 }}>
-                  {weekday.toUpperCase()}
+                <div style={{ fontSize: 14, fontWeight: 700, color: isToday ? color : theme.text, lineHeight: 1 }}>{day.dayNum}</div>
+                <div style={{ fontSize: 12, color: theme.muted, marginTop: 3 }}>
+                  {weekday}
                 </div>
-                <div style={{ ...mono, fontSize: 8, color: theme.muted, marginTop: 1, letterSpacing: 1 }}>
-                  {monthDay.toUpperCase()}
+                <div style={{ fontSize: 12, color: theme.muted, marginTop: 1 }}>
+                  {monthDay}
                 </div>
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ ...mono, fontSize: 8, letterSpacing: 2, color, marginBottom: 3 }}>
+                <div style={{ fontSize: 12, color, marginBottom: 3 }}>
                   {(PHASE_LABEL[day.phase] || day.phase).toUpperCase()}
-                  {isToday && <span style={{ color, marginLeft: 6 }}>· TODAY</span>}
+                  {isToday && <span style={{ color, marginLeft: 6 }}>· Today</span>}
                 </div>
                 <div style={{ fontSize: 13, color: theme.text, lineHeight: 1.35 }}>
                   {day.label}

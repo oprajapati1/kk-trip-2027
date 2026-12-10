@@ -1,3 +1,5 @@
+import { createElement } from 'react'
+
 // One outline icon per stop type, shared by stop cards, the map sheet and the overview.
 import {
   IconPlaneArrival, IconPlaneDeparture, IconBed, IconSparkles, IconToolsKitchen2, IconCoffee,
@@ -14,4 +16,9 @@ export const TYPE_ICON = {
 
 export function iconFor(type) {
   return TYPE_ICON[type] || IconMapPin
+}
+
+// <TypeIcon type="temple" size={18} /> — the stop type's icon as an element.
+export function TypeIcon({ type, ...props }) {
+  return createElement(iconFor(type), props)
 }

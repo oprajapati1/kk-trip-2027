@@ -42,7 +42,7 @@ export default function DrawerPanel({ children }) {
         style={{ display: 'flex', justifyContent: 'center', padding: '8px 0 2px', cursor: 'pointer', flexShrink: 0 }}
         onClick={() => setDrawerOpen(!drawerOpen)}
       >
-        <div style={{ width: 36, height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.18)' }} />
+        <div style={{ width: 36, height: 3, borderRadius: 2, background: theme.border }} />
       </div>
 
       {/* Timeline strip always visible */}
