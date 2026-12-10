@@ -45,8 +45,8 @@ export default function MapPane({ onPinTap }) {
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
       style: theme.mapStyle,
-      center: [95, 15],
-      zoom: 3,
+      center: [133, 35.5],
+      zoom: 4,
       projection: 'globe',
       attributionControl: false,
     })

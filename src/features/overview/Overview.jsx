@@ -10,11 +10,11 @@ const PHASE_LABEL = Object.fromEntries(PHASES.map(p => [p.key, p.label]))
 function iconsFor(day) {
   const icons = []
   const types = new Set(day.pins.map(p => p.type))
-  if (types.has('arrival') || types.has('transport')) icons.push('✈')
+  if (types.has('arrival') || types.has('departure') || types.has('transport')) icons.push('✈')
   if (types.has('accommodation')) icons.push('🛏')
-  if (types.has('temple') || types.has('activity')) icons.push('🎯')
-  // Multi-pin day with transport = transition day
-  if (types.has('transport') && day.pins.length > 2) icons.push('🔄')
+  if (types.has('temple')) icons.push('⛩')
+  if (types.has('nature')) icons.push('▲')
+  if (types.has('shopping') || types.has('beauty')) icons.push('🛍')
   return icons.join(' ')
 }
 

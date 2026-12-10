@@ -7,8 +7,8 @@ import { PHASES, localDateAt } from '../../data/trip'
 import RainPlanCard from './RainPlanCard'
 
 const TYPE_ICON = {
-  arrival: '✈', accommodation: '⌂', activity: '◎', food: '◆',
-  transport: '→', temple: '⛩', beach: '〰', party: '✦',
+  arrival: '✈', departure: '✈', accommodation: '⌂', activity: '◎', food: '◆', cafe: '☕',
+  shopping: '🛍', beauty: '✿', temple: '⛩', nature: '▲', party: '✦', transport: '→', rain: '☔',
 }
 const PHASE_LABEL = Object.fromEntries(PHASES.map(p => [p.key, p.label]))
 const BOOKING_TYPE_ICON = { flight: '✈', hotel: '🛏', activity: '◎', contact: '☎', transport: '→', visa: '📘', insurance: '🛡' }

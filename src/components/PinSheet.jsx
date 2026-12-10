@@ -1,8 +1,8 @@
 import { useTheme } from '../theme/useTheme'
 
 const TYPE_ICON = {
-  arrival: '✈', accommodation: '⌂', activity: '◎', food: '◆',
-  transport: '→', temple: '⛩', beach: '〰', party: '✦',
+  arrival: '✈', departure: '✈', accommodation: '⌂', activity: '◎', food: '◆', cafe: '☕',
+  shopping: '🛍', beauty: '✿', temple: '⛩', nature: '▲', party: '✦', transport: '→', rain: '☔',
 }
 
 export default function PinSheet({ pin, onClose }) {
