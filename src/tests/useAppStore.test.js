@@ -108,3 +108,10 @@ describe('useAppStore — other CRUD', () => {
     expect(result.current.journal[0].emoji).toBe('🌊')
   })
 })
+
+describe('useAppStore — persistence', () => {
+  it('persists under the kk-trip key at version 1', () => {
+    expect(useAppStore.persist.getOptions().name).toBe('kk-trip-2027')
+    expect(useAppStore.persist.getOptions().version).toBe(1)
+  })
+})

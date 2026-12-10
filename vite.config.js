@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png'],
       manifest: {
-        name: 'SEA Trip 2026',
-        short_name: 'SEA 2026',
+        name: 'KK Japan + Korea 2027',
+        short_name: 'KK 2027',
         theme_color: '#0A0A0F',
         background_color: '#0A0A0F',
         display: 'standalone',

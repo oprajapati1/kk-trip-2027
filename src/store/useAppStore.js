@@ -11,52 +11,6 @@ const TODO_SEED = [
   { id: 'sak-yant-bangphra', text: 'Confirm Sak Yant Bang Phra June 1 (awaiting reply from sakyantbangphra.com, walk-in fallback)', category: 'booking', urgent: false, dueDate: '2026-05-15' },
 ]
 
-function migrateTodos(persisted) {
-  if (Array.isArray(persisted)) return persisted
-  // Old shape: { id: boolean }. Convert to seeded array preserving any toggled state.
-  const checked = persisted && typeof persisted === 'object' ? persisted : {}
-  return TODO_SEED.map((t, i) => ({
-    id: crypto.randomUUID(),
-    text: t.text,
-    category: t.category,
-    urgent: t.urgent,
-    dueDate: t.dueDate ?? null,
-    completed: !!checked[`t${i + 1}`],
-    sort: i,
-    createdAt: new Date().toISOString(),
-  }))
-}
-
-// v2 → v3: merge new seed (urgency/dueDate fields) into existing persisted todos by text match.
-// Preserves user-added todos and `completed` state. Adds any seed entries the user doesn't have.
-function backfillDueDates(persisted) {
-  const arr = Array.isArray(persisted) ? persisted : []
-  const seedByText = new Map(TODO_SEED.map(t => [t.text, t]))
-  const seenSeedTexts = new Set()
-  const updated = arr.map(todo => {
-    const seed = seedByText.get(todo.text)
-    if (!seed) return todo
-    seenSeedTexts.add(todo.text)
-    return {
-      ...todo,
-      urgent: seed.urgent,
-      dueDate: seed.dueDate ?? todo.dueDate ?? null,
-      category: seed.category,
-    }
-  })
-  // Append any new seed entries the user doesn't have yet.
-  const additions = TODO_SEED
-    .filter(t => !seenSeedTexts.has(t.text))
-    .map((t, i) => ({
-      id: crypto.randomUUID(),
-      text: t.text, category: t.category, urgent: t.urgent,
-      dueDate: t.dueDate ?? null, completed: false,
-      sort: updated.length + i,
-      createdAt: new Date().toISOString(),
-    }))
-  return [...updated, ...additions]
-}
-
 function seedTodos() {
   return TODO_SEED.map((t, i) => ({
     id: t.id || crypto.randomUUID(),
@@ -188,30 +142,8 @@ export const useAppStore = create(
       setBookingsDrawerOpen: (open) => set({ bookingsDrawerOpen: open }),
     }),
     {
-      name: 'sea-trip-2026',
-      version: 6,
-      migrate: (state, fromVersion) => {
-        if (!state) return state
-        if (fromVersion < 2) {
-          state.todos = migrateTodos(state.todos)
-          state.bookings = mergeBookings(state.bookings)
-        }
-        if (fromVersion < 3) {
-          state.todos = backfillDueDates(state.todos)
-        }
-        if (fromVersion < 6) {
-          // State as of May 9 evening — Vipassana corrected to May 22-31, ENP cancelled,
-          // Stamps reduced to 1 night. Wipe & re-seed todos + bookings with open-only seed.
-          // Preserves user-added entries (id not in seed) and todo completed state.
-          const seedTodoIds = new Set(TODO_SEED.map(t => t.id))
-          const userAdditionsT = (state.todos || []).filter(t => t.id && !seedTodoIds.has(t.id))
-          state.todos = [...seedTodos(), ...userAdditionsT]
-          const seedBookingIds = new Set(BOOKING_SEED.map(b => b.id))
-          const userBookings = (state.bookings || []).filter(b => b.id && !seedBookingIds.has(b.id))
-          state.bookings = [...BOOKING_SEED, ...userBookings]
-        }
-        return state
-      },
+      name: 'kk-trip-2027',
+      version: 1,
       partialize: (s) => ({
         todos: s.todos,
         packing: s.packing,
@@ -221,7 +153,7 @@ export const useAppStore = create(
       }),
       onRehydrateStorage: () => (state) => {
         if (!state) return
-        if (!Array.isArray(state.todos) || state.todos.length === 0) {
+        if (!Array.isArray(state.todos)) {
           state.todos = seedTodos()
         }
         state.bookings = mergeBookings(state.bookings)
