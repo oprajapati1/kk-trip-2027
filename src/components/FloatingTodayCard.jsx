@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { IconSun, IconMoon, IconCopy, IconCheck, IconChevronDown, IconChevronUp } from '@tabler/icons-react'
+import { IconWorld, IconSun, IconMoon, IconCopy, IconCheck, IconChevronDown, IconChevronUp } from '@tabler/icons-react'
 import { useTheme } from '../theme/useTheme'
 import { useAppStore } from '../store/useAppStore'
 import { useTripNow } from '../hooks/useCurrentPhase'
@@ -13,6 +13,7 @@ import CurrencyWidget from './CurrencyWidget'
 export default function FloatingTodayCard() {
   const theme = useTheme()
   const setThemeMode = useAppStore(s => s.setThemeMode)
+  const showWholeTrip = useAppStore(s => s.showWholeTrip)
   const { phase: phaseData, date: todayStr, dayNum } = useTripNow()
   const ref = useCriticalRef()
   const [expanded, setExpanded] = useState(false)
@@ -79,6 +80,7 @@ export default function FloatingTodayCard() {
         )}
       </div>
 
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <button
         onClick={() => setThemeMode(dark ? 'light' : 'dark')}
         aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -88,6 +90,16 @@ export default function FloatingTodayCard() {
       >
         {dark ? <IconSun size={18} stroke={1.8} aria-hidden="true" /> : <IconMoon size={18} stroke={1.8} aria-hidden="true" />}
       </button>
+      <button
+        onClick={showWholeTrip}
+        aria-label="Show the whole trip"
+        title="Whole trip"
+        className="glass-panel"
+        style={{ ...chipBtn, pointerEvents: 'auto' }}
+      >
+        <IconWorld size={18} stroke={1.8} aria-hidden="true" />
+      </button>
+      </div>
     </div>
   )
 }

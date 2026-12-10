@@ -55,3 +55,7 @@ button, input, select, textarea { font-family: inherit; }
   transition: none !important;
   animation: none !important;
 }
+
+/* Map "my location" button sits under the light/dark and whole-trip buttons */
+.mapboxgl-ctrl-top-right { top: 96px !important; right: 4px !important; }
+.mapboxgl-ctrl-group { border-radius: 99px !important; overflow: hidden; }

@@ -32,7 +32,13 @@ export default function DayPlan({ day }) {
       {day.pins.length > 0 && (
         <Section icon={IconMapPin} label={`Places to go (${day.pins.length})`}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {day.pins.map(pin => <StopCard key={pin.id} pin={pin} phaseKey={day.phase} />)}
+            {(() => {
+              let n = 0 // numbered like the map: only stops that can be placed on it
+              return day.pins.map(pin => (
+                <StopCard key={pin.id} pin={pin} phaseKey={day.phase}
+                  number={Array.isArray(pin.coords) && pin.coords.length === 2 ? ++n : undefined} />
+              ))
+            })()}
           </div>
         </Section>
       )}

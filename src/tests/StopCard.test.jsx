@@ -43,3 +43,10 @@ describe('StopCard', () => {
     expect(screen.getByText('Morning')).toBeInTheDocument()
   })
 })
+
+describe('StopCard number', () => {
+  it('shows the same stop number as the map', () => {
+    render(<StopCard pin={full} phaseKey="tokyo" number={2} />)
+    expect(screen.getByLabelText('Stop 2')).toHaveTextContent('2')
+  })
+})

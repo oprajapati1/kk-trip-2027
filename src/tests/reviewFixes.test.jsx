@@ -6,12 +6,13 @@ const flyTo = vi.fn()
 vi.mock('mapbox-gl', () => {
   class Map {
     constructor() { this.handlers = {} }
-    addControl() {} on() {} remove() {} setStyle() {} getZoom() { return 12 }
+    addControl() {} on() {} remove() {} setStyle() {} getZoom() { return 12 } fitBounds() {}
     flyTo(...a) { flyTo(...a) }
   }
   class Marker { setLngLat() { return this } addTo() { return this } remove() {} }
   class AttributionControl {}
-  return { default: { Map, Marker, AttributionControl, accessToken: '' } }
+  class GeolocateControl {}
+  return { default: { Map, Marker, AttributionControl, GeolocateControl, accessToken: '' } }
 })
 vi.mock('../hooks/useCurrentPhase', () => ({
   useCurrentPhase: () => 'tokyo',

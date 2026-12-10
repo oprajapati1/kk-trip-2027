@@ -1,141 +1,250 @@
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef } from 'react'
 import mapboxgl from 'mapbox-gl'
 import { useTheme } from '../../theme/useTheme'
 import { useAppStore } from '../../store/useAppStore'
 import { ROUTE_COORDS } from '../../data/locations'
 import { DAILY_LOCATIONS } from '../../data/dailyLocations'
+import { CITY_STOPS, TRAVEL_LEGS, CITY_ZOOM, dayRoute, nearbyStops } from '../../data/mapData'
 
-function addRouteLayer(map, primary) {
-  if (!map.getSource('route')) {
-    map.addSource('route', {
-      type: 'geojson',
-      data: { type: 'Feature', geometry: { type: 'LineString', coordinates: ROUTE_COORDS } },
-    })
-  }
+mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN || ''
+
+const TRIP_BOUNDS = CITY_STOPS.reduce(
+  (b, c) => [[Math.min(b[0][0], c.coords[0]), Math.min(b[0][1], c.coords[1])], [Math.max(b[1][0], c.coords[0]), Math.max(b[1][1], c.coords[1])]],
+  [[180, 90], [-180, -90]],
+)
+const FONT = 'Nunito, system-ui, sans-serif'
+const hasCoords = p => Array.isArray(p?.coords) && p.coords.length === 2
+const lineData = coords => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: coords } })
+
+// Route between cities (dashed) and the path through the chosen day's stops (solid).
+function ensureLayers(map, theme, dayCoords) {
+  if (!map.getSource) return
+  if (!map.getSource('route')) map.addSource('route', { type: 'geojson', data: lineData(ROUTE_COORDS) })
   if (!map.getLayer('route-line')) {
     map.addLayer({
       id: 'route-line', type: 'line', source: 'route',
       layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': primary, 'line-width': 2, 'line-opacity': 0.45, 'line-dasharray': [2, 3] },
+      paint: { 'line-color': theme.primary, 'line-width': 2.5, 'line-opacity': 0.6, 'line-dasharray': [2, 2] },
     })
   }
+  if (!map.getSource('day-route')) map.addSource('day-route', { type: 'geojson', data: lineData(dayCoords) })
+  else map.getSource('day-route').setData(lineData(dayCoords))
+  if (!map.getLayer('day-route-line')) {
+    map.addLayer({
+      id: 'day-route-line', type: 'line', source: 'day-route',
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': theme.primary, 'line-width': 3, 'line-opacity': 0.75 },
+    })
+  }
+  map.setPaintProperty?.('route-line', 'line-color', theme.primary)
+  map.setPaintProperty?.('day-route-line', 'line-color', theme.primary)
 }
 
-mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN || ''
+function el(tag, css, text) {
+  const e = document.createElement(tag)
+  e.style.cssText = css.join(';')
+  if (text != null) e.textContent = text
+  return e
+}
+
+// Pill label shown under a pin.
+function nameTag(t, text, top) {
+  return el('div', [
+    'position:absolute', `top:${top}px`, 'left:50%', 'transform:translateX(-50%)', 'white-space:nowrap',
+    `font:600 12px ${FONT}`, `color:${t.text}`, `background:${t.card}`, 'padding:1px 7px', 'border-radius:99px',
+    `border:1px solid ${t.border}`, 'pointer-events:none',
+  ], text)
+}
 
 export default function MapPane({ onPinTap }) {
   const theme = useTheme()
-  const { selectedDay } = useAppStore()
+  const { selectedDay, setSelectedDay, setActivePanel, drawerOpen, tripViewNonce } = useAppStore()
   const mapContainer = useRef(null)
   const map = useRef(null)
-  const markers = useRef([])
+  const overview = useRef([])  // city bubbles + travel labels (shown zoomed out)
+  const stops = useRef([])     // the chosen day's numbered stops
+  const smalls = useRef([])    // other stops, small dots (shown zoomed in)
   const currentStyle = useRef(theme.mapStyle)
   const themeRef = useRef(theme)
+  const dayCoordsRef = useRef([])
+  const prevDay = useRef(selectedDay)
   useEffect(() => { themeRef.current = theme }, [theme])
 
   const token = import.meta.env.VITE_MAPBOX_TOKEN
 
-  const clearMarkers = useCallback(() => {
-    markers.current.forEach(m => m.remove())
-    markers.current = []
-  }, [])
+  // Leave room for the bottom drawer on phones so flown-to places land in the visible part.
+  function padding() {
+    const phone = window.innerWidth < 768
+    return { top: 70, left: 30, right: 30, bottom: phone ? (drawerOpen ? Math.round(window.innerHeight * 0.66) : 150) : 40 }
+  }
+
+  function applyZoomVisibility() {
+    if (!map.current) return
+    const zoomedOut = map.current.getZoom() < CITY_ZOOM
+    overview.current.forEach(m => { m.el.style.display = zoomedOut ? '' : 'none' })
+    smalls.current.forEach(m => { m.el.style.display = zoomedOut ? 'none' : '' })
+  }
 
   // Init map once
   useEffect(() => {
     if (map.current || !token) return
-    map.current = new mapboxgl.Map({
+    const m = new mapboxgl.Map({
       container: mapContainer.current,
       style: theme.mapStyle,
-      center: [133, 35.5],
-      zoom: 4,
+      bounds: TRIP_BOUNDS,
+      fitBoundsOptions: { padding: 60 },
       projection: 'globe',
       attributionControl: false,
     })
-    map.current.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-left')
-    map.current.on('load', () => addRouteLayer(map.current, themeRef.current.primary))
-    map.current.on('style.load', () => addRouteLayer(map.current, themeRef.current.primary))
-    return () => { clearMarkers(); map.current?.remove(); map.current = null }
+    map.current = m
+    m.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-left')
+    m.addControl(new mapboxgl.GeolocateControl({
+      positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showUserHeading: true,
+    }), 'top-right')
+    const draw = () => ensureLayers(m, themeRef.current, dayCoordsRef.current)
+    m.on('load', draw)
+    m.on('style.load', draw)
+    m.on('zoom', applyZoomVisibility)
+    return () => {
+      overview.current.forEach(x => x.marker.remove())
+      smalls.current.forEach(x => x.marker.remove())
+      stops.current.forEach(x => x.remove())
+      overview.current = []; smalls.current = []; stops.current = []
+      m.remove(); map.current = null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
-  // Switch the map between light and dark with the app
+  // Switch the map between light and dark with the app (full reload so our layers come back).
   useEffect(() => {
     if (!map.current || theme.mapStyle === currentStyle.current) return
     currentStyle.current = theme.mapStyle
-    map.current.setStyle(theme.mapStyle)
+    map.current.setStyle(theme.mapStyle, { diff: false })
   }, [theme.mapStyle])
 
-  // Fly to a day only when the chosen day changes (not when light/dark switches).
-  useEffect(() => {
-    if (!map.current || !selectedDay) return
-    const day = DAILY_LOCATIONS.find(d => d.date === selectedDay)
-    if (!day) return
-    map.current.flyTo({
-      center: day.camera.center, zoom: day.camera.zoom,
-      duration: 1200, curve: 1.4, essential: true,
-    })
-  }, [selectedDay])
-
-  // Draw the day's pins; redrawn in place when the colours change.
+  // City bubbles and travel labels: tap a city to open her first day there.
   useEffect(() => {
     if (!map.current) return
-    clearMarkers()
-    if (!selectedDay) return
+    overview.current.forEach(m => m.marker.remove())
+    overview.current = []
+    const t = themeRef.current
 
+    for (const city of CITY_STOPS) {
+      const box = el('button', [
+        'display:flex', 'align-items:center', 'gap:6px', 'padding:6px 12px 6px 8px', 'border-radius:99px', 'cursor:pointer',
+        `background:${t.card}`, `border:2px solid ${city.color}`, `color:${t.text}`, `font:700 14px ${FONT}`,
+        `box-shadow:0 2px 8px ${t.scrim}`, 'white-space:nowrap',
+      ])
+      box.setAttribute('aria-label', `${city.label}, ${city.nights} night${city.nights === 1 ? '' : 's'}. Open the first day there`)
+      box.appendChild(el('span', ['font-size:16px'], city.flag))
+      box.appendChild(el('span', [], city.label))
+      box.appendChild(el('span', [`font:600 12px ${FONT}`, `color:${t.muted}`], `${city.nights} night${city.nights === 1 ? '' : 's'}`))
+      box.addEventListener('click', e => {
+        e.stopPropagation()
+        setSelectedDay(city.firstDate)
+        setActivePanel('today')
+      })
+      overview.current.push({ el: box, marker: new mapboxgl.Marker({ element: box, anchor: 'bottom' }).setLngLat(city.coords).addTo(map.current) })
+    }
+
+    for (const leg of TRAVEL_LEGS) {
+      const tag = el('div', [
+        `font:600 12px ${FONT}`, `color:${t.muted}`, `background:${t.glassBackground}`, 'padding:2px 8px',
+        'border-radius:99px', `border:1px solid ${t.border}`, 'white-space:nowrap', 'pointer-events:none',
+      ], `${leg.mode === 'flight' ? '✈︎' : '🚆'} ${leg.label}`)
+      overview.current.push({ el: tag, marker: new mapboxgl.Marker({ element: tag, anchor: 'center' }).setLngLat(leg.mid).addTo(map.current) })
+    }
+    applyZoomVisibility()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [theme.mode, token])
+
+  // The chosen day: numbered stops joined by a line, plus her other stops nearby as small dots.
+  // With no day chosen, every stop on the trip is a small dot when zoomed in.
+  useEffect(() => {
+    if (!map.current) return
+    stops.current.forEach(m => m.remove())
+    smalls.current.forEach(m => m.marker.remove())
+    stops.current = []
+    smalls.current = []
+    const t = themeRef.current
+    const day = selectedDay ? DAILY_LOCATIONS.find(d => d.date === selectedDay) : null
+
+    dayCoordsRef.current = day ? dayRoute(day) : []
+    if (map.current.getSource?.('day-route')) map.current.getSource('day-route').setData(lineData(dayCoordsRef.current))
+
+    const others = day ? nearbyStops(day) : (() => {
+      const seen = new Set(); const all = []
+      for (const d of DAILY_LOCATIONS) for (const pin of d.pins) {
+        if (seen.has(pin.id) || !hasCoords(pin)) continue
+        seen.add(pin.id); all.push({ pin, date: d.date, dayNum: d.dayNum })
+      }
+      return all
+    })()
+
+    for (const { pin, date, dayNum } of others) {
+      const tone = t.typeColor(pin.type)
+      const dot = el('div', ['width:14px', 'height:14px', 'cursor:pointer', 'position:relative'])
+      dot.appendChild(el('div', [
+        'width:12px', 'height:12px', 'border-radius:50%', `background:${tone.bg}`, `border:2px solid ${tone.fg}`,
+        'opacity:0.85', 'pointer-events:none',
+      ]))
+      dot.title = `${pin.name} (day ${dayNum})`
+      dot.addEventListener('click', e => {
+        e.stopPropagation()
+        const d = DAILY_LOCATIONS.find(x => x.date === date)
+        onPinTap({ ...pin, phase: d.phase, dayNum, date })
+      })
+      smalls.current.push({ el: dot, marker: new mapboxgl.Marker({ element: dot, anchor: 'center' }).setLngLat(pin.coords).addTo(map.current) })
+    }
+
+    if (day) {
+      day.pins.filter(hasCoords).forEach((pin, i) => {
+        const tone = t.typeColor(pin.type)
+        const wrap = el('div', ['width:28px', 'height:28px', 'cursor:pointer', 'position:relative'])
+        const badge = el('div', [
+          'width:28px', 'height:28px', 'border-radius:50%', 'display:flex', 'align-items:center', 'justify-content:center',
+          `background:${tone.bg}`, `border:3px solid ${tone.fg}`, `color:${tone.fg}`, `font:700 13px ${FONT}`,
+          `box-shadow:0 1px 5px ${t.scrim}`, 'transition:transform 0.2s cubic-bezier(0.34,1.56,0.64,1)', 'pointer-events:none',
+        ], String(i + 1))
+        wrap.appendChild(badge)
+        wrap.appendChild(nameTag(t, pin.name, 31))
+        wrap.setAttribute('aria-label', `Stop ${i + 1}: ${pin.name}`)
+        wrap.addEventListener('mouseenter', () => { badge.style.transform = 'scale(1.2)' })
+        wrap.addEventListener('mouseleave', () => { badge.style.transform = 'scale(1)' })
+        wrap.addEventListener('click', e => {
+          e.stopPropagation()
+          map.current.flyTo({ center: pin.coords, zoom: Math.max(map.current.getZoom(), 14), duration: 700, padding: padding(), essential: true })
+          onPinTap({ ...pin, phase: day.phase })
+        })
+        stops.current.push(new mapboxgl.Marker({ element: wrap, anchor: 'center' }).setLngLat(pin.coords).addTo(map.current))
+      })
+    }
+    applyZoomVisibility()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedDay, theme.mode, token])
+
+  // Fly to a day only when the chosen day changes (not when light/dark switches);
+  // going back to no day zooms out to the whole trip.
+  useEffect(() => {
+    if (!map.current) return
+    const was = prevDay.current
+    prevDay.current = selectedDay
+    if (!selectedDay) {
+      if (was) map.current.fitBounds?.(TRIP_BOUNDS, { padding: padding(), duration: 1000 })
+      return
+    }
     const day = DAILY_LOCATIONS.find(d => d.date === selectedDay)
     if (!day) return
+    map.current.flyTo({ center: day.camera.center, zoom: day.camera.zoom, padding: padding(), duration: 1200, curve: 1.4, essential: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedDay])
 
-    day.pins.forEach(pin => {
-      // Outer element: Mapbox owns its `transform` for translate(x, y) positioning.
-      // Inner element: we own its transform for visual hover/click scaling. NEVER touch outer.style.transform.
-      const el = document.createElement('div')
-      el.style.cssText = 'width:22px;height:22px;cursor:pointer;'
-
-      const t = themeRef.current
-      const tone = t.typeColor(pin.type)
-      const inner = document.createElement('div')
-      inner.style.cssText = [
-        'width:22px', 'height:22px', 'border-radius:50%',
-        `background:${tone.bg}`, `border:3px solid ${tone.fg}`,
-        `box-shadow:0 1px 4px ${t.scrim}`,
-        'transform-origin:center center',
-        'pointer-events:none',                                                // outer captures the click
-        'transition:transform 0.2s cubic-bezier(0.34,1.56,0.64,1)',
-      ].join(';')
-      el.appendChild(inner)
-
-      // Name under the pin so she can tell stops apart without tapping.
-      const label = document.createElement('div')
-      label.textContent = pin.name
-      label.style.cssText = [
-        'position:absolute', 'top:25px', 'left:50%', 'transform:translateX(-50%)',
-        'white-space:nowrap', 'font:600 12px Nunito, system-ui, sans-serif',
-        `color:${t.text}`, `background:${t.card}`, 'padding:1px 7px', 'border-radius:99px',
-        `border:1px solid ${t.border}`, 'pointer-events:none',
-      ].join(';')
-      el.appendChild(label)
-
-      el.addEventListener('mouseenter', () => { inner.style.transform = 'scale(1.6)' })
-      el.addEventListener('mouseleave', () => { inner.style.transform = 'scale(1)' })
-      el.addEventListener('click', e => {
-        e.stopPropagation()
-        inner.style.transform = 'scale(1.6)'
-        setTimeout(() => { inner.style.transform = 'scale(1)' }, 300)
-        if (!Array.isArray(pin.coords) || pin.coords.length !== 2) return
-        const currentZoom = map.current.getZoom()
-        map.current.flyTo({
-          center: pin.coords,
-          zoom: Math.max(currentZoom, 14),
-          duration: 700,
-          essential: true,
-        })
-        onPinTap({ ...pin, phase: day.phase })
-      })
-
-      markers.current.push(
-        new mapboxgl.Marker({ element: el, anchor: 'center' }).setLngLat(pin.coords).addTo(map.current)
-      )
-    })
-  }, [selectedDay, theme.mode, theme.phase])
+  // "Whole trip" button.
+  useEffect(() => {
+    if (!map.current || !tripViewNonce) return
+    map.current.fitBounds?.(TRIP_BOUNDS, { padding: padding(), duration: 1000 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tripViewNonce])
 
   if (!token) {
     return (

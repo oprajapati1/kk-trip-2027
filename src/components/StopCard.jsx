@@ -16,7 +16,7 @@ function Chip({ icon, children, theme }) {
 
 // A stop with all its detail: icon, name, description, hours/price chips, how to get there,
 // tip, and buttons that open it in Google Maps (and Naver Map in Korea).
-export default function StopCard({ pin, phaseKey, when }) {
+export default function StopCard({ pin, phaseKey, when, number }) {
   const theme = useTheme()
   const tone = theme.typeColor(pin.type)
   const links = mapsLinks(pin, phaseKey)
@@ -26,10 +26,16 @@ export default function StopCard({ pin, phaseKey, when }) {
     <div style={{ background: theme.card, border: `1px solid ${theme.border}`, borderRadius: 16, padding: '12px 14px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: pin.note ? 8 : 0 }}>
         <div style={{
-          width: 34, height: 34, borderRadius: '50%', flexShrink: 0, background: tone.bg, color: tone.fg,
+          position: 'relative', width: 34, height: 34, borderRadius: '50%', flexShrink: 0, background: tone.bg, color: tone.fg,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
           <TypeIcon type={pin.type} size={18} stroke={1.8} aria-hidden="true" />
+          {number != null && (
+            <span aria-label={`Stop ${number}`} style={{
+              position: 'absolute', top: -5, left: -5, minWidth: 18, height: 18, borderRadius: 99, padding: '0 4px',
+              background: theme.primary, color: theme.onPrimary, fontSize: 12, fontWeight: 700, lineHeight: '18px', textAlign: 'center',
+            }}>{number}</span>
+          )}
         </div>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: theme.text, lineHeight: 1.3 }}>{pin.name}</div>

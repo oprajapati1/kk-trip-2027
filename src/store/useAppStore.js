@@ -183,6 +183,9 @@ export const useAppStore = create(
       bookingsDrawerOpen: false,
 
       setSelectedDay: (date) => set({ selectedDay: date }),
+      // Zoom the map back out to all five cities (not saved between visits).
+      tripViewNonce: 0,
+      showWholeTrip: () => set((st) => ({ selectedDay: null, drawerOpen: false, tripViewNonce: st.tripViewNonce + 1 })),
       setDrawerOpen: (open) => set({ drawerOpen: open }),
       setActivePanel: (panel) => set({ activePanel: panel, drawerOpen: true }),
       setBookingsDrawerOpen: (open) => set({ bookingsDrawerOpen: open }),
