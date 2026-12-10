@@ -69,7 +69,7 @@ export const useAppStore = create(
   persist(
     (set) => ({
       // Persisted ──────────────────────────────────────────────────
-      todos: [],
+      todos: seedTodos(),
       packing: {},
       budget: [],
       journal: [],

@@ -80,7 +80,7 @@ export default function ConversionTable() {
       borderRadius: 10, padding: 12, marginBottom: 16,
     }}>
       <div style={{ fontSize: 12, color: theme.muted, marginBottom: 10 }}>
-        CONVERT
+        Convert
       </div>
 
       {/* Headline */}
@@ -143,7 +143,7 @@ export default function ConversionTable() {
       </div>
 
       <div style={{ fontSize: 12, color: theme.muted, marginTop: 10, opacity: 0.7 }}>
-        RATES UPDATE DAILY · CACHED 24H
+        Rates update once a day
       </div>
     </div>
   )

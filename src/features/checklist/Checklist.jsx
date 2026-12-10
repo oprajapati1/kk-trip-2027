@@ -312,7 +312,7 @@ export default function Checklist() {
             })}
             {sortedTodos.length === 0 && (
               <div style={{ fontSize: 12, color: theme.muted, textAlign: 'center', padding: 24 }}>
-                NOTHING HERE YET. ADD YOUR FIRST TODO.
+                Nothing on the list yet. Add your first to-do above.
               </div>
             )}
           </div>

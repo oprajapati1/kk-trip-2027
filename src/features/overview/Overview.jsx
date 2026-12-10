@@ -1,3 +1,4 @@
+import { TypeIcon } from '../../components/icons'
 import { useTheme } from '../../theme/useTheme'
 import { useAppStore } from '../../store/useAppStore'
 import { DAILY_LOCATIONS } from '../../data/dailyLocations'
@@ -7,15 +8,21 @@ import { useTripNow } from '../../hooks/useCurrentPhase'
 const PHASE_COLOR = Object.fromEntries(PHASES.map(p => [p.key, p.color]))
 const PHASE_LABEL = Object.fromEntries(PHASES.map(p => [p.key, p.label]))
 
-function iconsFor(day) {
-  const icons = []
+const ICON_ORDER = ['arrival', 'departure', 'transport', 'accommodation', 'temple', 'nature', 'shopping', 'beauty', 'food', 'cafe', 'party', 'activity']
+
+// Up to four little type icons for a day's stops, in the stop-card colours.
+function DayIcons({ day, theme }) {
   const types = new Set(day.pins.map(p => p.type))
-  if (types.has('arrival') || types.has('departure') || types.has('transport')) icons.push('✈')
-  if (types.has('accommodation')) icons.push('🛏')
-  if (types.has('temple')) icons.push('⛩')
-  if (types.has('nature')) icons.push('▲')
-  if (types.has('shopping') || types.has('beauty')) icons.push('🛍')
-  return icons.join(' ')
+  const shown = ICON_ORDER.filter(t => types.has(t)).slice(0, 4)
+  return (
+    <span style={{ display: 'inline-flex', gap: 5 }}>
+      {shown.map(t => (
+        <span key={t} style={{ display: 'inline-flex', width: 22, height: 22, borderRadius: '50%', alignItems: 'center', justifyContent: 'center', background: theme.typeColor(t).bg, color: theme.typeColor(t).fg }}>
+          <TypeIcon type={t} size={13} stroke={1.8} aria-hidden="true" />
+        </span>
+      ))}
+    </span>
+  )
 }
 
 export default function Overview() {
@@ -33,7 +40,7 @@ export default function Overview() {
   return (
     <div style={{ padding: '16px 12px 80px' }}>
       <div style={{ fontSize: 12, color: theme.muted, marginBottom: 14, padding: '0 4px' }}>
-        {TRIP.dayCount} DAYS · MAY 27 → JUNE 12
+        {TRIP.dayCount} days · May 27 to June 12
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -71,14 +78,14 @@ export default function Overview() {
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 12, color, marginBottom: 3 }}>
-                  {(PHASE_LABEL[day.phase] || day.phase).toUpperCase()}
+                  {PHASE_LABEL[day.phase] || day.phase}
                   {isToday && <span style={{ color, marginLeft: 6 }}>· Today</span>}
                 </div>
                 <div style={{ fontSize: 13, color: theme.text, lineHeight: 1.35 }}>
                   {day.label}
                 </div>
                 <div style={{ fontSize: 13, marginTop: 4, opacity: 0.8 }}>
-                  {iconsFor(day)}
+                  <DayIcons day={day} theme={theme} />
                 </div>
               </div>
             </button>
