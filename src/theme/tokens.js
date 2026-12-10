@@ -1,138 +1,34 @@
-// Phase color/style tokens. Each phase drives map style, accent color, nav set, vibe.
-// Keep `navItems` short — vipassana strips to journal only.
+// Phase color/style tokens, one entry per PHASES key (src/data/trip.js).
+// Shared dark base; each city only changes its accent colour.
 //
 // Color rules:
 // - text:  primary body text, near-white (≥ #E0E0E0)
 // - muted: secondary text, must stay readable on dark bg (≥ #B0B0B0; never below #999)
-// - subtle (inline only, e.g., timestamps): may go to ~#888
+import { PHASES } from '../data/trip'
 
 const NAV_FULL = ['today', 'overview', 'checklist', 'budget', 'journal']
 
-export const PHASE_TOKENS = {
-  'pre-trip': {
-    primary: '#F0B650',
-    background: '#0A0A0F',
-    surface: 'rgba(255,255,255,0.04)',
-    border: 'rgba(255,255,255,0.10)',
-    text: '#F2EFEA',
-    muted: '#B5B5B0',
-    animations: true,
-    navItems: NAV_FULL,
-    fontWeight: 400,
-    letterSpacing: '0.01em',
-    glassBackground: 'rgba(10,10,15,0.82)',
-    mapStyle: 'mapbox://styles/mapbox/dark-v11',
-  },
-  'bangkok-arrival': {
-    primary: '#F0B650',
-    background: '#0A0A0F',
-    surface: 'rgba(240,182,80,0.06)',
-    border: 'rgba(240,182,80,0.18)',
-    text: '#F2EFEA',
-    muted: '#C4B49A',
-    animations: true,
-    navItems: NAV_FULL,
-    fontWeight: 400,
-    letterSpacing: '0.01em',
-    glassBackground: 'rgba(15,12,5,0.80)',
-    mapStyle: 'mapbox://styles/mapbox/dark-v11',
-  },
-  'vietnam': {
-    primary: '#F87171',
-    background: '#0F0606',
-    surface: 'rgba(248,113,113,0.06)',
-    border: 'rgba(248,113,113,0.18)',
-    text: '#F2EFEA',
-    muted: '#D4A8A8',
-    animations: true,
-    navItems: NAV_FULL,
-    fontWeight: 400,
-    letterSpacing: '0.01em',
-    glassBackground: 'rgba(15,6,6,0.80)',
-    mapStyle: 'mapbox://styles/mapbox/dark-v11',
-  },
-  'khao-sok': {
-    primary: '#4ADE80',
-    background: '#06120A',
-    surface: 'rgba(74,222,128,0.06)',
-    border: 'rgba(74,222,128,0.16)',
-    text: '#F2EFEA',
-    muted: '#A8D4B0',
-    animations: true,
-    navItems: NAV_FULL,
-    fontWeight: 400,
-    letterSpacing: '0.01em',
-    glassBackground: 'rgba(6,18,10,0.80)',
-    mapStyle: 'mapbox://styles/mapbox/satellite-streets-v12',
-  },
-  'phi-phi': {
-    primary: '#22D3EE',
-    background: '#04101A',
-    surface: 'rgba(34,211,238,0.06)',
-    border: 'rgba(34,211,238,0.16)',
-    text: '#F2EFEA',
-    muted: '#A8C8D4',
-    animations: true,
-    navItems: NAV_FULL,
-    fontWeight: 400,
-    letterSpacing: '0.01em',
-    glassBackground: 'rgba(4,16,26,0.80)',
-    mapStyle: 'mapbox://styles/mapbox/satellite-streets-v12',
-  },
-  'chiang-mai': {
-    primary: '#FBBF24',
-    background: '#0F0A04',
-    surface: 'rgba(251,191,36,0.06)',
-    border: 'rgba(251,191,36,0.16)',
-    text: '#F2EFEA',
-    muted: '#D4C09A',
-    animations: true,
-    navItems: NAV_FULL,
-    fontWeight: 400,
-    letterSpacing: '0.01em',
-    glassBackground: 'rgba(15,10,4,0.80)',
-    mapStyle: 'mapbox://styles/mapbox/dark-v11',
-  },
-  'vipassana': {
-    primary: '#7C9F88',
-    background: '#1A2620',
-    surface: 'rgba(124,159,136,0.08)',
-    border: 'rgba(124,159,136,0.18)',
-    text: '#E8EDE8',
-    muted: '#B8C4BC',
-    animations: false,
-    navItems: ['journal'],
-    fontWeight: 300,
-    letterSpacing: '0.04em',
-    glassBackground: 'rgba(26,38,32,0.94)',
-    mapStyle: 'mapbox://styles/mapbox/light-v11',
-  },
-  'buffer': {
-    primary: '#FB923C',
-    background: '#0F0A06',
-    surface: 'rgba(251,146,60,0.06)',
-    border: 'rgba(251,146,60,0.14)',
-    text: '#F2EFEA',
-    muted: '#D4B69A',
-    animations: true,
-    navItems: NAV_FULL,
-    fontWeight: 400,
-    letterSpacing: '0.01em',
-    glassBackground: 'rgba(15,10,5,0.80)',
-    mapStyle: 'mapbox://styles/mapbox/dark-v11',
-  },
-  'post-trip': {
-    primary: '#F0B650',
-    background: '#0A0A0F',
-    surface: 'rgba(255,255,255,0.04)',
-    border: 'rgba(255,255,255,0.10)',
-    text: '#F2EFEA',
-    muted: '#B5B5B0',
-    animations: true,
-    navItems: NAV_FULL,
-    fontWeight: 400,
-    letterSpacing: '0.01em',
-    glassBackground: 'rgba(10,10,15,0.82)',
-    mapStyle: 'mapbox://styles/mapbox/dark-v11',
-  },
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16)
+  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`
 }
+
+function tokensFor(color) {
+  const rgb = hexToRgb(color)
+  return {
+    primary: color,
+    background: '#0A0A0F',
+    surface: `rgba(${rgb},0.06)`,
+    border: `rgba(${rgb},0.18)`,
+    text: '#F2EFEA',
+    muted: '#B5B5B0',
+    animations: true,
+    navItems: NAV_FULL,
+    fontWeight: 400,
+    letterSpacing: '0.01em',
+    glassBackground: 'rgba(10,10,15,0.82)',
+    mapStyle: 'mapbox://styles/mapbox/dark-v11',
+  }
+}
+
+export const PHASE_TOKENS = Object.fromEntries(PHASES.map(p => [p.key, tokensFor(p.color)]))

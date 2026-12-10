@@ -3,17 +3,13 @@ import { useTheme } from '../../theme/useTheme'
 import { useAppStore } from '../../store/useAppStore'
 import { DAILY_LOCATIONS } from '../../data/dailyLocations'
 import { PHASE_TOKENS } from '../../theme/tokens'
+import { PHASES } from '../../data/trip'
 
 const TYPE_ICON = {
   arrival: '✈', accommodation: '⌂', activity: '◎', food: '◆',
   transport: '→', temple: '⛩', beach: '〰', party: '✦',
 }
-const PHASE_LABEL = {
-  'pre-trip': 'Pre-trip', 'bangkok-arrival': 'Bangkok',
-  'vietnam': 'Vietnam', 'khao-sok': 'Khao Sok',
-  'phi-phi': 'Koh Phi Phi', 'chiang-mai': 'Chiang Mai',
-  'vipassana': 'Vipassana', 'buffer': 'Buffer', 'post-trip': 'Home',
-}
+const PHASE_LABEL = Object.fromEntries(PHASES.map(p => [p.key, p.label]))
 const BOOKING_TYPE_ICON = { flight: '✈', hotel: '🛏', activity: '◎', contact: '☎', transport: '→', visa: '📘', insurance: '🛡' }
 
 function dateInBookingWindow(dateStr, booking) {

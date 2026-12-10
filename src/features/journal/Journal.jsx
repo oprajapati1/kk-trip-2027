@@ -9,7 +9,6 @@ export default function Journal() {
   const { journal, addJournal } = useAppStore()
   const [text, setText] = useState('')
   const [emoji, setEmoji] = useState('')
-  const isVipassana = theme.phase === 'vipassana'
   const mono = { fontFamily: 'Courier New, monospace' }
 
   function handleAdd() {
@@ -28,7 +27,7 @@ export default function Journal() {
         background: theme.surface, border: `1px solid ${theme.border}`,
         borderRadius: 12, padding: 14, marginBottom: 16,
       }}>
-        {!isVipassana && (
+        {(
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 10 }}>
             {EMOJIS.map(e => (
               <button key={e} onClick={() => setEmoji(emoji === e ? '' : e)} style={{
@@ -42,15 +41,15 @@ export default function Journal() {
         <textarea
           value={text}
           onChange={e => setText(e.target.value)}
-          placeholder={isVipassana ? 'What arose today?' : 'What happened today?'}
-          rows={isVipassana ? 5 : 3}
+          placeholder="What happened today?"
+          rows={3}
           style={{
             width: '100%', background: 'transparent', border: 'none',
             color: theme.text,
-            fontSize: isVipassana ? 15 : 13,
+            fontSize: 13,
             fontFamily: 'Georgia, serif',
             lineHeight: 1.7, resize: 'none', outline: 'none',
-            letterSpacing: isVipassana ? '0.02em' : 'normal',
+            letterSpacing: 'normal',
           }}
         />
         <button

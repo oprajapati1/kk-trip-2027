@@ -85,7 +85,6 @@ export default function MapPane({ onPinTap }) {
 
       const inner = document.createElement('div')
       const t = themeRef.current
-      const isVipassana = t.phase === 'vipassana'
       inner.style.cssText = [
         'width:14px', 'height:14px', 'border-radius:50%',
         `background:${t.primary}`,
@@ -93,20 +92,16 @@ export default function MapPane({ onPinTap }) {
         `box-shadow:0 0 10px ${t.primary}66`,
         'transform-origin:center center',
         'pointer-events:none',                                                // outer captures the click
-        isVipassana ? '' : 'transition:transform 0.2s cubic-bezier(0.34,1.56,0.64,1)',
+        'transition:transform 0.2s cubic-bezier(0.34,1.56,0.64,1)',
       ].filter(Boolean).join(';')
       el.appendChild(inner)
 
-      if (!isVipassana) {
-        el.addEventListener('mouseenter', () => { inner.style.transform = 'scale(1.6)' })
-        el.addEventListener('mouseleave', () => { inner.style.transform = 'scale(1)' })
-      }
+      el.addEventListener('mouseenter', () => { inner.style.transform = 'scale(1.6)' })
+      el.addEventListener('mouseleave', () => { inner.style.transform = 'scale(1)' })
       el.addEventListener('click', e => {
         e.stopPropagation()
-        if (!isVipassana) {
-          inner.style.transform = 'scale(1.6)'
-          setTimeout(() => { inner.style.transform = 'scale(1)' }, 300)
-        }
+        inner.style.transform = 'scale(1.6)'
+        setTimeout(() => { inner.style.transform = 'scale(1)' }, 300)
         if (!Array.isArray(pin.coords) || pin.coords.length !== 2) return
         const currentZoom = map.current.getZoom()
         map.current.flyTo({

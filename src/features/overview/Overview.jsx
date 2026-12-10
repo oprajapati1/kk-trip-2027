@@ -1,23 +1,11 @@
 import { useTheme } from '../../theme/useTheme'
 import { useAppStore } from '../../store/useAppStore'
 import { DAILY_LOCATIONS } from '../../data/dailyLocations'
-import { PHASE_TOKENS } from '../../theme/tokens'
+import { PHASES, TRIP } from '../../data/trip'
+import { useTripNow } from '../../hooks/useCurrentPhase'
 
-const PHASE_COLOR = Object.fromEntries(
-  Object.entries(PHASE_TOKENS).map(([k, v]) => [k, v.primary])
-)
-
-const PHASE_LABEL = {
-  'pre-trip': 'Pre-trip',
-  'bangkok-arrival': 'Bangkok',
-  'vietnam': 'Vietnam',
-  'khao-sok': 'Khao Sok',
-  'phi-phi': 'Phi Phi',
-  'chiang-mai': 'Chiang Mai',
-  'vipassana': 'Vipassana',
-  'buffer': 'Buffer',
-  'post-trip': 'Home',
-}
+const PHASE_COLOR = Object.fromEntries(PHASES.map(p => [p.key, p.color]))
+const PHASE_LABEL = Object.fromEntries(PHASES.map(p => [p.key, p.label]))
 
 function iconsFor(day) {
   const icons = []
@@ -33,29 +21,10 @@ function iconsFor(day) {
 export default function Overview() {
   const theme = useTheme()
   const { selectedDay, setSelectedDay, setActivePanel } = useAppStore()
-  const today = new Date().toISOString().slice(0, 10)
+  const { date: today } = useTripNow()
   const mono = { fontFamily: 'Courier New, monospace' }
 
-  // Group consecutive Vipassana days into a single collapsed entry to reduce noise.
-  // We render the first vipassana day, then a "DAYS X–Y" placeholder, then the last.
-  const rendered = []
-  let inVipassanaBlock = false
-  for (let i = 0; i < DAILY_LOCATIONS.length; i++) {
-    const day = DAILY_LOCATIONS[i]
-    const next = DAILY_LOCATIONS[i + 1]
-    const isMidVipassana = day.phase === 'vipassana'
-      && day.dayNum > 10 && day.dayNum < 17  // collapse days 11–16 (May 24–29)
-    if (isMidVipassana) {
-      if (!inVipassanaBlock) {
-        rendered.push({ kind: 'vipassana-block', startDayNum: day.dayNum, endDayNum: 17, startDate: day.date })
-        inVipassanaBlock = true
-      }
-      continue
-    }
-    inVipassanaBlock = false
-    rendered.push({ kind: 'day', day })
-    void next
-  }
+  const rendered = DAILY_LOCATIONS.map(day => ({ kind: 'day', day }))
 
   function selectDay(date) {
     setSelectedDay(date)
@@ -65,38 +34,11 @@ export default function Overview() {
   return (
     <div style={{ padding: '16px 12px 80px' }}>
       <div style={{ ...mono, fontSize: 8, letterSpacing: 2, color: theme.muted, marginBottom: 14, padding: '0 4px' }}>
-        21 DAYS · MAY 14 → JUNE 3
+        {TRIP.dayCount} DAYS · MAY 27 → JUNE 12
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {rendered.map(item => {
-          if (item.kind === 'vipassana-block') {
-            const color = PHASE_COLOR['vipassana']
-            return (
-              <button
-                key={`block-${item.startDayNum}`}
-                onClick={() => selectDay(item.startDate)}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 10,
-                  background: theme.surface, border: `1px solid ${theme.border}`,
-                  borderRadius: 8, padding: '12px 12px',
-                  cursor: 'pointer', textAlign: 'left',
-                  opacity: 0.7,
-                }}
-              >
-                <div style={{ width: 4, alignSelf: 'stretch', background: color, borderRadius: 2 }} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ ...mono, fontSize: 10, letterSpacing: 2, color }}>
-                    DAYS {item.startDayNum}–{item.endDayNum} · NOBLE SILENCE
-                  </div>
-                  <div style={{ fontSize: 12, color: theme.muted, marginTop: 3 }}>
-                    May 24 – May 29 · Vipassana
-                  </div>
-                </div>
-              </button>
-            )
-          }
-
           const day = item.day
           const color = PHASE_COLOR[day.phase] || theme.primary
           const isToday = day.date === today

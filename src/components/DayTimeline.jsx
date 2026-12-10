@@ -2,18 +2,17 @@ import { useRef, useEffect } from 'react'
 import { useTheme } from '../theme/useTheme'
 import { useAppStore } from '../store/useAppStore'
 import { DAILY_LOCATIONS } from '../data/dailyLocations'
-import { PHASE_TOKENS } from '../theme/tokens'
+import { PHASES } from '../data/trip'
+import { useTripNow } from '../hooks/useCurrentPhase'
 
-const PHASE_PRIMARY = Object.fromEntries(
-  Object.entries(PHASE_TOKENS).map(([k, v]) => [k, v.primary])
-)
+const PHASE_PRIMARY = Object.fromEntries(PHASES.map(p => [p.key, p.color]))
 
 export default function DayTimeline() {
   const theme = useTheme()
   const { selectedDay, setSelectedDay, setActivePanel } = useAppStore()
   const selectDay = (d) => { setSelectedDay(d); if (d) setActivePanel('today') }
   const scrollRef = useRef(null)
-  const today = new Date().toISOString().slice(0, 10)
+  const { date: today } = useTripNow()
   const mono = { fontFamily: 'Courier New, monospace' }
 
   // Scroll active/today chip into view on mount
@@ -36,32 +35,6 @@ export default function DayTimeline() {
         const color = PHASE_PRIMARY[day.phase] || theme.primary
         const isSelected = selectedDay === day.date
         const isToday = today === day.date
-        const isVipassanaBlock = day.phase === 'vipassana' && day.dayNum >= 11 && day.dayNum <= 17
-
-        // Show a compact single chip for mid-Vipassana days
-        if (isVipassanaBlock && day.dayNum > 11) {
-          if (day.dayNum === 14) {
-            // render one "Silence" block in place of days 11-17
-            return (
-              <button
-                key="vipassana-silence"
-                onClick={() => selectDay(selectedDay === '2026-05-24' ? null : '2026-05-24')}
-                style={{
-                  flexShrink: 0, padding: '6px 10px', borderRadius: 8,
-                  background: isSelected ? 'rgba(139,92,246,0.25)' : 'rgba(139,92,246,0.08)',
-                  border: `1px solid ${isSelected ? 'rgba(139,92,246,0.7)' : 'rgba(139,92,246,0.2)'}`,
-                  color: isSelected ? '#8B5CF6' : 'rgba(139,92,246,0.5)',
-                  cursor: 'pointer', ...mono, fontSize: 8, letterSpacing: 1,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                ◎ SILENCE
-              </button>
-            )
-          }
-          return null
-        }
-
         return (
           <button
             key={day.date}

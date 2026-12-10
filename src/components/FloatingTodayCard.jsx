@@ -20,8 +20,6 @@ export default function FloatingTodayCard() {
 
   const isOnTrip = dayNum !== null
   const todayData = DAILY_LOCATIONS.find(d => d.date === todayStr)
-  const isVipassana = false
-  const vipassanaDay = null
 
   function handleCopy(e) {
     e.stopPropagation()
@@ -39,29 +37,22 @@ export default function FloatingTodayCard() {
           border: `1px solid ${theme.border}`,
           borderRadius: 12,
           padding: '10px 12px',
-          cursor: isVipassana ? 'default' : 'pointer',
+          cursor: 'pointer',
           transition: theme.animations ? 'all 0.25s ease' : 'none',
         }}
-        onClick={() => !isVipassana && setExpanded(e => !e)}
+        onClick={() => setExpanded(e => !e)}
       >
         {/* Day / phase line */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: isVipassana ? 4 : 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 0 }}>
           <span style={{ ...mono, fontSize: 11, color: theme.primary, fontWeight: 600 }}>
-            {isVipassana
-              ? `Day ${vipassanaDay} of 10`
-              : isOnTrip
-                ? `Day ${dayNum} of ${TRIP.dayCount}`
-                : TRIP.name}
+            {isOnTrip ? `Day ${dayNum} of ${TRIP.dayCount}` : TRIP.name}
           </span>
           {phaseData && (
             <span style={{ fontSize: 12 }}>{phaseData.flag}</span>
           )}
         </div>
 
-        {isVipassana ? (
-          <div style={{ ...mono, fontSize: 8, color: theme.muted, letterSpacing: 2 }}>NOBLE SILENCE</div>
-        ) : (
-          /* Critical ref with copy */
+          {/* Critical ref with copy */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 5 }} onClick={handleCopy}>
             <span style={{ ...mono, fontSize: 8, color: theme.muted, letterSpacing: 1, flexShrink: 0 }}>{ref.label}:</span>
             <span style={{
@@ -71,10 +62,9 @@ export default function FloatingTodayCard() {
               maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
             }}>{copied ? '✓ copied' : ref.value}</span>
           </div>
-        )}
 
         {/* Expanded: first pin + currency */}
-        {expanded && !isVipassana && (
+        {expanded && (
           <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${theme.border}` }}>
             {todayData?.pins[0] && (
               <div style={{ marginBottom: 8 }}>

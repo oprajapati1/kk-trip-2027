@@ -36,7 +36,7 @@ button { font-family: inherit; }
   transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-/* Vipassana breathing */
+/* Breathing animation */
 @keyframes breathe {
   0%   { transform: scale(1);   opacity: 0.35; }
   21%  { transform: scale(1.7); opacity: 0.65; }
@@ -50,7 +50,7 @@ button { font-family: inherit; }
   50%       { box-shadow: 0 0 0 8px rgba(255,255,255,0); }
 }
 
-/* Disable all transitions in Vipassana */
+/* Disable all transitions when animations are off */
 .no-animations *, .no-animations *::before, .no-animations *::after {
   transition: none !important;
   animation: none !important;
