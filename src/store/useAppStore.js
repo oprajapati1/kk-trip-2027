@@ -185,6 +185,9 @@ export const useAppStore = create(
       setSelectedDay: (date) => set({ selectedDay: date }),
       // Zoom the map back out to all five cities (not saved between visits).
       tripViewNonce: 0,
+      // Open a day from the map; the nonce makes the map fly there even if that day is already open.
+      dayViewNonce: 0,
+      openDay: (date) => set((st) => ({ selectedDay: date, activePanel: 'today', drawerOpen: true, dayViewNonce: st.dayViewNonce + 1 })),
       showWholeTrip: () => set((st) => ({ selectedDay: null, drawerOpen: false, tripViewNonce: st.tripViewNonce + 1 })),
       setDrawerOpen: (open) => set({ drawerOpen: open }),
       setActivePanel: (panel) => set({ activePanel: panel, drawerOpen: true }),

@@ -3,10 +3,12 @@ import { render, screen, act, fireEvent } from '@testing-library/react'
 import { useAppStore } from '../store/useAppStore'
 
 const fitBounds = vi.fn()
+const flyTo = vi.fn()
 const CITY_OSAKA_OPEN = '2027-06-04'
 vi.mock('mapbox-gl', () => {
   class Map {
-    addControl() {} on() {} remove() {} setStyle() {} getZoom() { return 5 } flyTo() {}
+    addControl() {} on() {} remove() {} setStyle() {} getZoom() { return 5 }
+    flyTo(...a) { flyTo(...a) }
     fitBounds(...a) { fitBounds(...a) }
   }
   class Marker {
@@ -23,6 +25,8 @@ vi.mock('../hooks/useCurrentPhase', () => ({ useCurrentPhase: () => 'tokyo' }))
 
 beforeEach(() => {
   fitBounds.mockClear()
+  flyTo.mockClear()
+  window.innerWidth = 1024; window.innerHeight = 768
   vi.stubEnv('VITE_MAPBOX_TOKEN', 'test')
   window.matchMedia = vi.fn().mockImplementation(q => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }))
   useAppStore.setState({ themeMode: 'light', selectedDay: null, activePanel: 'overview', drawerOpen: false })
@@ -80,5 +84,27 @@ describe('map', () => {
     act(() => useAppStore.getState().showWholeTrip())
     expect(useAppStore.getState().selectedDay).toBeNull()
     expect(fitBounds).toHaveBeenCalled()
+  })
+  it('tapping a stop uses whether the drawer is open now, not when the day was picked', async () => {
+    window.innerWidth = 375; window.innerHeight = 812
+    useAppStore.setState({ selectedDay: '2027-05-31', drawerOpen: true })
+    await renderMap()
+    act(() => useAppStore.setState({ drawerOpen: false }))
+    fireEvent.click(screen.getByLabelText(/^Stop 1:/))
+    expect(flyTo.mock.calls.at(-1)[0].padding.bottom).toBe(170)
+  })
+  it('never reserves more room than the map has (phone turned sideways)', async () => {
+    window.innerWidth = 740; window.innerHeight = 360
+    useAppStore.setState({ selectedDay: '2027-05-31', drawerOpen: true })
+    await renderMap()
+    const { padding } = fitBounds.mock.calls.at(-1)[1]
+    expect(padding.top + padding.bottom).toBeLessThanOrEqual(360 - 100)
+  })
+  it('tapping a city bubble for the day already open still flies there', async () => {
+    useAppStore.setState({ selectedDay: '2027-06-04' })
+    await renderMap()
+    const before = fitBounds.mock.calls.length
+    fireEvent.click(screen.getByLabelText(/^Osaka, 2 nights/))
+    expect(fitBounds.mock.calls.length).toBeGreaterThan(before)
   })
 })

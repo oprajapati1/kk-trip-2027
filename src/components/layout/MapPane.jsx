@@ -58,7 +58,7 @@ function nameTag(t, text, top) {
 
 export default function MapPane({ onPinTap }) {
   const theme = useTheme()
-  const { selectedDay, setSelectedDay, setActivePanel, drawerOpen, tripViewNonce } = useAppStore()
+  const { selectedDay, openDay, tripViewNonce, dayViewNonce } = useAppStore()
   const mapContainer = useRef(null)
   const map = useRef(null)
   const overview = useRef([])  // city bubbles + travel labels (shown zoomed out)
@@ -74,15 +74,23 @@ export default function MapPane({ onPinTap }) {
 
   // Leave room for the bottom drawer on phones so flown-to places land in the visible part.
   function padding() {
+    // Read the drawer now (not from the last render): she may have swiped it since.
+    const drawerOpen = useAppStore.getState().drawerOpen
     const phone = window.innerWidth < 768
+    const top = 60
     // open drawer covers 70% of the screen plus the 56px tab bar; +36 leaves room for the name under a pin
-    return { top: 60, left: 40, right: 50, bottom: phone ? (drawerOpen ? Math.round(window.innerHeight * 0.70) + 92 : 170) : 50 }
+    const wanted = phone ? (drawerOpen ? Math.round(window.innerHeight * 0.70) + 92 : 170) : 50
+    // Always leave at least 100px of map to frame the stops in (a phone turned sideways is short).
+    const bottom = Math.max(0, Math.min(wanted, window.innerHeight - top - 100))
+    return { top, left: 40, right: 50, bottom }
   }
 
   // Whole-trip view: extra room at the sides for the city bubbles that hang off each point.
   function tripPadding() {
     const p = padding()
-    return { top: 110, left: 95, right: 105, bottom: p.bottom + 50 }
+    const top = Math.min(110, Math.round(window.innerHeight * 0.15))
+    const bottom = Math.max(0, Math.min(p.bottom + 50, window.innerHeight - top - 100))
+    return { top, left: 95, right: 105, bottom }
   }
 
   function applyZoomVisibility() {
@@ -152,8 +160,7 @@ export default function MapPane({ onPinTap }) {
       box.appendChild(words)
       box.addEventListener('click', e => {
         e.stopPropagation()
-        setSelectedDay(city.openDate)
-        setActivePanel('today')
+        openDay(city.openDate)
       })
       overview.current.push({ el: box, marker: new mapboxgl.Marker({ element: box, anchor: CITY_ANCHOR[city.key] || 'bottom' }).setLngLat(city.coords).addTo(map.current) })
     }
@@ -257,11 +264,13 @@ export default function MapPane({ onPinTap }) {
       map.current.flyTo({ center: pts[0] || day.camera.center, zoom: pts.length ? 14 : day.camera.zoom, padding: padding(), duration: 1200, essential: true })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedDay])
+  }, [selectedDay, dayViewNonce])
 
-  // "Whole trip" button.
+  // "Whole trip" button (only when pressed, not when the map first appears).
+  const seenTripNonce = useRef(tripViewNonce)
   useEffect(() => {
-    if (!map.current || !tripViewNonce) return
+    if (!map.current || tripViewNonce === seenTripNonce.current) return
+    seenTripNonce.current = tripViewNonce
     map.current.fitBounds?.(TRIP_BOUNDS, { padding: tripPadding(), duration: 1000 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tripViewNonce])
