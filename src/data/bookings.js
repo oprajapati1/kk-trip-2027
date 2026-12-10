@@ -1,304 +1,146 @@
-// Seed bookings with contextWindow logic — Today view surfaces bookings whose window
-// brackets `now`. Edit/add/delete via Bookings drawer; user changes overlay seed by id.
+// Seed bookings for KK's trip. Everything starts as 'tbd' with no reference; she fills them in
+// as she books (her edits win by id). contextWindow = when Today surfaces the booking.
+// Flights carry optional from/to (IATA) and departs/arrives (ISO with offset); a filled-in
+// `arrives` on flight-bos-tyo / flight-icn-bos moves the Tokyo / Home phase start (data/trip.js).
 
 export const BOOKING_TYPES = ['flight', 'hotel', 'activity', 'contact', 'transport', 'visa', 'insurance']
 
+// UTC offsets for the trip's airports on the trip dates (Boston is on EDT in May/June).
+const AIRPORT_OFFSET = { BOS: '-04:00', HND: '+09:00', NRT: '+09:00', KIX: '+09:00', ITM: '+09:00', CJU: '+09:00', GMP: '+09:00', ICN: '+09:00' }
+
+// 'YYYY-MM-DDTHH:MM' typed in the airport's local time → ISO with that airport's offset.
+export function airportIso(localValue, iata) {
+  if (!localValue) return ''
+  const off = AIRPORT_OFFSET[(iata || '').trim().toUpperCase()]
+  return off ? `${localValue.slice(0, 16)}:00${off}` : localValue
+}
+
+// Stored ISO → the airport-local 'YYYY-MM-DDTHH:MM' for a datetime-local input.
+export function isoToLocalInput(iso) {
+  return iso ? iso.slice(0, 16) : ''
+}
+
+// 'BOS → HND · dep May 27 18:30 · arr May 28 22:10' (times in each airport's local clock).
+export function flightSummary(b) {
+  if (!b || b.type !== 'flight') return ''
+  const t = iso => {
+    const v = isoToLocalInput(iso)
+    if (!v) return ''
+    const d = new Date(v.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    return `${d} ${v.slice(11, 16)}`
+  }
+  const parts = []
+  if (b.from || b.to) parts.push(`${b.from || '?'} → ${b.to || '?'}`)
+  if (t(b.departs)) parts.push(`dep ${t(b.departs)}`)
+  if (t(b.arrives)) parts.push(`arr ${t(b.arrives)}`)
+  return parts.join(' · ')
+}
+
+const tbd = { status: 'tbd', reference: null }
+
 export const BOOKING_SEED = [
-  // ── Pre-trip ──────────────────────────────────────────
+  // ── Flights ───────────────────────────────────────────
   {
-    id: 'aer-lingus-ord-fra',
-    type: 'flight',
-    title: 'ORD → FRA',
-    date: '2026-05-10',
-    reference: 'TBD (Ellen booked)',
-    details: {
-      airline: 'Aer Lingus',
-      cost: 'Corporate',
-      notes: 'Departs 3:45 PM CDT. Arrives Frankfurt morning May 11.',
-    },
-    contextWindow: { start: '2026-05-09T00:00', end: '2026-05-10T23:00' },
-    status: 'confirmed',
+    id: 'flight-bos-tyo', type: 'flight', title: 'Boston → Tokyo', date: '2027-05-27', ...tbd,
+    from: 'BOS', to: 'HND', departs: '', arrives: '',
+    details: { notes: 'Evening departure after work, most likely one stop. Fill in the landing time so the app switches to Tokyo when you land.' },
+    contextWindow: { start: '2027-05-27T08:00:00-04:00', end: '2027-05-29T12:00:00+09:00' },
   },
   {
-    id: 'arivo-forchheim',
-    type: 'hotel',
-    title: 'ARIVO Hotel Forchheim',
-    date: { start: '2026-05-11', end: '2026-05-13' },
-    reference: 'BB26040820581707',
-    details: {
-      address: 'Forchheim, Germany',
-      phone: '+49 9191 3530080',
-      notes: 'Visiting Philipp. Check-out morning of May 13 before train to Frankfurt.',
-    },
-    contextWindow: { start: '2026-05-11T00:00', end: '2026-05-13T12:00' },
-    status: 'confirmed',
+    id: 'flight-kix-cju', type: 'flight', title: 'Osaka → Jeju', date: '2027-06-06', ...tbd,
+    from: 'KIX', to: 'CJU', departs: '2027-06-06T12:00:00+09:00', arrives: '2027-06-06T14:00:00+09:00',
+    details: { airline: "T'way Air (TW332, daily)", notes: 'Times are the published schedule; check when booking. Rapi:t from Namba ~9:00.' },
+    contextWindow: { start: '2027-06-06T07:00:00+09:00', end: '2027-06-06T15:00:00+09:00' },
   },
   {
-    id: 'etihad-fra-bkk',
-    type: 'flight',
-    title: 'FRA → AUH → BKK',
-    date: '2026-05-13',
-    reference: '7CUC95',
-    details: {
-      airline: 'Etihad',
-      secondaryRef: 'Ticket 607 2415568306',
-      cost: 'EUR 314',
-      notes: 'Evening departure FRA. Connects through Abu Dhabi. Lands BKK ~7 PM May 14.',
-    },
-    contextWindow: { start: '2026-05-13T00:00', end: '2026-05-14T20:00' },
-    status: 'confirmed',
+    id: 'flight-cju-gmp', type: 'flight', title: 'Jeju → Seoul Gimpo', date: '2027-06-07', ...tbd,
+    from: 'CJU', to: 'GMP', departs: '', arrives: '',
+    details: { notes: 'Early-to-mid afternoon. Flights run all day; ~1 h.' },
+    contextWindow: { start: '2027-06-07T11:00:00+09:00', end: '2027-06-07T20:00:00+09:00' },
   },
   {
-    id: 'vietnam-evisa',
-    type: 'visa',
-    title: 'Vietnam e-Visa',
-    date: '2026-05-15',
-    reference: 'Submitted, valid 15/05/2026 - 20/07/2026',
-    details: {
-      cost: '$25',
-      notes: 'Single-entry. Processing 3-5 business days.',
-    },
-    contextWindow: { start: '2026-05-04T00:00', end: '2026-05-15T18:00' },
-    status: 'confirmed',
-  },
-  {
-    id: 'safetywing',
-    type: 'insurance',
-    title: 'SafetyWing Nomad Insurance Essential',
-    date: { start: '2026-05-10', end: '2026-06-03' },
-    reference: 'NI-0071602100',
-    details: {
-      cost: '$56',
-    },
-    contextWindow: { start: '2026-05-10T00:00', end: '2026-06-03T23:59' },
-    status: 'confirmed',
+    id: 'flight-icn-bos', type: 'flight', title: 'Seoul → Boston', date: '2027-06-12', ...tbd,
+    from: 'ICN', to: 'BOS', departs: '', arrives: '',
+    details: { airline: 'Korean Air KE91 (nonstop, ~9:30 → ~10:30 same day)', notes: 'Option: fly Sun Jun 13 instead. Leave Myeongdong ~6:00.' },
+    contextWindow: { start: '2027-06-12T04:30:00+09:00', end: '2027-06-12T12:00:00-04:00' },
   },
 
-  // ── Bangkok arrival ───────────────────────────────────
+  // ── Stays ─────────────────────────────────────────────
   {
-    id: 'bed-station-bangkok',
-    type: 'hotel',
-    title: 'Bed Station Hostel Khaosan',
-    date: { start: '2026-05-14', end: '2026-05-15' },
-    reference: '292188-577393782',
-    details: {
-      address: '80 Tanee Road, Bangkok',
-      cost: '$22.96',
-      notes: '12-bed dorm w/ breakfast.',
-    },
-    contextWindow: { start: '2026-05-14T19:00', end: '2026-05-15T12:00' },
-    status: 'confirmed',
+    id: 'hotel-tokyo', type: 'hotel', title: 'Tokyo hotel (Shibuya)', date: { start: '2027-05-29', end: '2027-06-03' }, ...tbd,
+    details: { notes: '5 nights. Add Fri May 28 if your flight lands that night. Ask about forwarding a bag to Osaka on Jun 2.' },
+    contextWindow: { start: '2027-05-28T15:00:00+09:00', end: '2027-06-03T11:00:00+09:00' },
+  },
+  {
+    id: 'ryokan-hakone', type: 'hotel', title: 'Hakone ryokan (private bath)', date: { start: '2027-06-03', end: '2027-06-04' }, ...tbd,
+    details: { notes: 'Room with a private open-air bath (tattoos). Gora Hanaougi or Gora Kansuiro; confirm tattoo policy. Dinner + breakfast included.' },
+    contextWindow: { start: '2027-06-03T12:00:00+09:00', end: '2027-06-04T11:00:00+09:00' },
+  },
+  {
+    id: 'hotel-osaka', type: 'hotel', title: 'Osaka hotel (Namba)', date: { start: '2027-06-04', end: '2027-06-06' }, ...tbd,
+    details: { notes: '2 nights. Your forwarded bag arrives here Jun 4.' },
+    contextWindow: { start: '2027-06-04T12:00:00+09:00', end: '2027-06-06T10:00:00+09:00' },
+  },
+  {
+    id: 'hotel-jeju', type: 'hotel', title: 'Jeju hotel (Seongsan)', date: { start: '2027-06-06', end: '2027-06-07' }, ...tbd,
+    details: { notes: '1 night near Seongsan Ilchulbong.' },
+    contextWindow: { start: '2027-06-06T14:00:00+09:00', end: '2027-06-07T11:00:00+09:00' },
+  },
+  {
+    id: 'hotel-seoul', type: 'hotel', title: 'Seoul hotel (Myeongdong)', date: { start: '2027-06-07', end: '2027-06-12' }, ...tbd,
+    details: { notes: '5 nights. Near an airport limousine bus stop for the 6 AM ride on Jun 12.' },
+    contextWindow: { start: '2027-06-07T15:00:00+09:00', end: '2027-06-12T07:00:00+09:00' },
   },
 
-  // ── Vietnam ───────────────────────────────────────────
+  // ── Things to book ────────────────────────────────────
   {
-    id: 'airasia-bkk-han',
-    type: 'flight',
-    title: 'BKK → HAN (AirAsia FD644)',
-    date: '2026-05-15',
-    reference: 'FD644',
-    details: {
-      airline: 'AirAsia',
-      departure: '18:25 DMK',
-      arrival: '20:20 HAN',
-      cost: '$220 round trip',
-      notes: 'Checked bag included both legs.',
-    },
-    contextWindow: { start: '2026-05-15T00:00', end: '2026-05-15T23:00' },
-    status: 'confirmed',
+    id: 'shibuya-sky', type: 'activity', title: 'Shibuya Sky sunset slot', date: '2027-05-29', ...tbd,
+    details: { notes: 'Tickets open 14 days ahead (Japan time). Aim 45–60 min before sunset. Bring your passport.' },
+    contextWindow: { start: '2027-05-29T15:00:00+09:00', end: '2027-05-29T21:00:00+09:00' },
   },
   {
-    id: 'mad-monkey-hanoi',
-    type: 'hotel',
-    title: 'Mad Monkey Hanoi',
-    date: { start: '2026-05-15', end: '2026-05-17' },
-    reference: '316827-577284098',
-    details: {
-      address: '9-11 P. Ma May, Hang Buom, Hoan Kiem, Hanoi',
-      cost: '$19.94 (12-bed mixed dorm)',
-    },
-    contextWindow: { start: '2026-05-15T20:00', end: '2026-05-17T12:00' },
-    status: 'confirmed',
+    id: 'romancecar', type: 'transport', title: 'Romancecar Shinjuku → Hakone', date: '2027-06-03', ...tbd,
+    details: { notes: '~10 AM, all seats reserved (e-Romancecar). Buy the Hakone Free Pass too.' },
+    contextWindow: { start: '2027-06-03T07:00:00+09:00', end: '2027-06-03T12:00:00+09:00' },
   },
   {
-    id: 'airasia-han-bkk',
-    type: 'flight',
-    title: 'HAN → BKK (AirAsia)',
-    date: '2026-05-17',
-    reference: 'FD644 return',
-    details: {
-      airline: 'AirAsia',
-      departure: '20:55 HAN',
-      arrival: '22:40 DMK',
-    },
-    contextWindow: { start: '2026-05-17T00:00', end: '2026-05-18T01:00' },
-    status: 'confirmed',
-  },
-
-  // ── Khao Sok ──────────────────────────────────────────
-  {
-    id: 'nok-air-bkk-urt',
-    type: 'flight',
-    title: 'BKK → Surat Thani (Nok DD572)',
-    date: '2026-05-18',
-    reference: 'M3GLDW / 49460144',
-    details: {
-      airline: 'Nok Air',
-      departure: '09:20 DMK',
-      arrival: '10:30 URT',
-      seat: '7K',
-      bag: '15kg',
-      cost: '$61',
-    },
-    contextWindow: { start: '2026-05-18T00:00', end: '2026-05-18T12:00' },
-    status: 'confirmed',
+    id: 'tea-ceremony', type: 'activity', title: 'Tea ceremony, Gion', date: '2027-06-05', ...tbd,
+    details: { notes: 'Small-group, early afternoon after Arashiyama.' },
+    contextWindow: { start: '2027-06-05T10:00:00+09:00', end: '2027-06-05T16:00:00+09:00' },
   },
   {
-    id: 'smiley-khao-sok',
-    type: 'activity',
-    title: 'Smiley Khao Sok 3D2N Lake Tour',
-    date: { start: '2026-05-18', end: '2026-05-20' },
-    reference: 'deposit paid',
-    details: {
-      cost: '$43 paid + 2,009 THB cash on arrival',
-      notes: 'Land bungalow night 1, lake house night 2, jungle trek + waterfall day 3, transfer to Krabi May 20 15:00.',
-    },
-    contextWindow: { start: '2026-05-18T08:00', end: '2026-05-20T18:00' },
-    status: 'confirmed',
+    id: 'jeju-taxi-tour', type: 'transport', title: 'Jeju taxi or driver (both days)', date: { start: '2027-06-06', end: '2027-06-07' }, ...tbd,
+    details: { notes: 'Airport → Seongsan Sun; Darangshi → Woljeongri → airport Mon. Kakao T works too.' },
+    contextWindow: { start: '2027-06-06T13:30:00+09:00', end: '2027-06-07T15:00:00+09:00' },
   },
   {
-    id: 'pakup-krabi',
-    type: 'hotel',
-    title: 'Pak-Up Hostel Krabi',
-    date: { start: '2026-05-20', end: '2026-05-21' },
-    reference: '46929-577326361',
-    details: {
-      address: '87 Utarakit Road, Krabi Town',
-      cost: '$30.65 + 780 THB cash',
-      notes: 'Private double room (decompress).',
-    },
-    contextWindow: { start: '2026-05-20T17:00', end: '2026-05-21T11:00' },
-    status: 'confirmed',
-  },
-
-  // ── Chiang Mai ────────────────────────────────────────
-  {
-    id: 'nok-kbv-cnx',
-    type: 'flight',
-    title: 'KBV → DMK → CNX (Nok Air)',
-    date: '2026-05-21',
-    reference: 'B6KW8F / 78807745',
-    details: {
-      airline: 'Nok Air',
-      departure: '11:55 KBV (DD543) / 14:35 DMK (DD132)',
-      arrival: '13:20 DMK / 15:50 CNX',
-      seat: '8K + 8A',
-      bag: '15kg Nok X-tra both',
-      cost: '4,543 THB ($130)',
-    },
-    contextWindow: { start: '2026-05-21T08:00', end: '2026-05-21T17:00' },
-    status: 'confirmed',
+    id: 'clinic-consult', type: 'activity', title: 'Daybeau Clinic consultation', date: '2027-06-08', ...tbd,
+    details: { address: '494 Gangnam-daero, Gangnam', notes: 'Consultation + treatments. No makeup.' },
+    contextWindow: { start: '2027-06-08T08:30:00+09:00', end: '2027-06-08T14:00:00+09:00' },
   },
   {
-    id: 'stamps-chiangmai',
-    type: 'hotel',
-    title: 'Stamps Backpackers Chiang Mai',
-    date: { start: '2026-05-21', end: '2026-05-22' },
-    reference: '265137-577393894',
-    details: {
-      address: '1/11 Chaiyapoom Road Soi 1, Old City',
-      cost: '~$15 (1 night, modified down from 2)',
-      notes: '5-bed mixed dorm ensuite, 1 night only — Vipassana arrival May 22 1 PM. Confirm bag storage during 10-day retreat.',
-    },
-    contextWindow: { start: '2026-05-21T16:00', end: '2026-05-22T11:00' },
-    status: 'confirmed',
-  },
-
-  // ── Vipassana ─────────────────────────────────────────
-  {
-    id: 'vipassana-taxi-in',
-    type: 'transport',
-    title: 'Vipassana taxi (inbound)',
-    date: '2026-05-22',
-    reference: null,
-    details: {
-      phone: '+66 89 701 0291',
-      notes: 'WhatsApp by 11:30 AM May 22. Pickup at Stamps. ~800–1000 THB, 90 min. ARRIVE BY 1 PM.',
-    },
-    contextWindow: { start: '2026-05-21T18:00', end: '2026-05-22T13:00' },
-    status: 'pending',
+    id: 'head-spa', type: 'activity', title: 'Moclock head spa', date: '2027-06-08', ...tbd,
+    details: { address: '2F, 520 Gangnam-daero (Nonhyeon Exit 3)', notes: 'After the clinic. Reservation only.' },
+    contextWindow: { start: '2027-06-08T13:00:00+09:00', end: '2027-06-08T18:00:00+09:00' },
   },
   {
-    id: 'vipassana-retreat',
-    type: 'contact',
-    title: 'Wat Phradat Sri Chom Tong Voravihara',
-    date: { start: '2026-05-22', end: '2026-05-31' },
-    reference: 'Confirmed w/ Hannah',
-    details: {
-      phone: '+66 93 318 1662',
-      email: 'reservationchomtong@yahoo.com',
-      address: '199/19 Moo 2, Baan Luang, Chomtong, Chiang Mai 50160',
-      notes: 'Mahasi Sayadaw method, 8 precepts, donation-based. 9 nights / 10 days inclusive. White clothing provided. Bring flashlight, repellent, water bottle, toiletries, prescription meds.',
-    },
-    contextWindow: { start: '2026-05-21T18:00', end: '2026-05-31T12:00' },
-    status: 'confirmed',
+    id: 'colour-analysis', type: 'activity', title: 'Hybrid Rainbow Studio colour analysis', date: '2027-06-10', ...tbd,
+    details: { address: 'Songpa-gu (exact address with booking)', notes: 'Books up months ahead.' },
+    contextWindow: { start: '2027-06-10T11:00:00+09:00', end: '2027-06-10T18:00:00+09:00' },
   },
   {
-    id: 'vipassana-taxi-out',
-    type: 'transport',
-    title: 'Vipassana taxi (outbound)',
-    date: '2026-05-31',
-    reference: null,
-    details: {
-      phone: '+66 89 701 0291',
-      notes: 'WhatsApp evening of May 30 to arrange pickup at 10 AM checkout.',
-    },
-    contextWindow: { start: '2026-05-30T18:00', end: '2026-05-31T11:00' },
-    status: 'pending',
+    id: 'ounail', type: 'activity', title: 'OU Nail, Hongdae', date: '2027-06-11', ...tbd,
+    details: { notes: 'Book on KakaoTalk (ID OUNAIL). Closed Mondays.' },
+    contextWindow: { start: '2027-06-11T08:30:00+09:00', end: '2027-06-11T14:00:00+09:00' },
   },
   {
-    id: 'airasia-cnx-bkk',
-    type: 'flight',
-    title: 'CNX → BKK (AirAsia FD4109)',
-    date: '2026-05-31',
-    reference: 'U8757Y',
-    details: {
-      airline: 'AirAsia',
-      departure: '18:25 CNX',
-      arrival: '19:45 BKK Suvarnabhumi',
-      bag: '20kg checked + 7kg carry-on',
-      cost: '$56',
-    },
-    contextWindow: { start: '2026-05-31T12:00', end: '2026-05-31T22:00' },
-    status: 'confirmed',
-  },
-
-  // ── Buffer ────────────────────────────────────────────
-  {
-    id: 'sak-yant',
-    type: 'activity',
-    title: 'Sak Yant Ceremony at Wat Bang Phra',
-    date: '2026-06-01',
-    reference: null,
-    details: {
-      address: 'Wat Bang Phra, Nakhon Pathom (~1 hr from Bangkok)',
-      notes: 'Guided service via sakyantbangphra.com OR walk-in fallback. Bring offering: cigarettes, flowers, $20 token.',
-    },
-    contextWindow: { start: '2026-06-01T06:00', end: '2026-06-01T18:00' },
-    status: 'tbd',
+    id: 'esim', type: 'contact', title: 'eSIM (Japan + Korea)', date: '2027-05-27', ...tbd,
+    details: { notes: 'Install before leaving; switch it on when you land.' },
+    contextWindow: { start: '2027-05-27T08:00:00-04:00', end: '2027-05-29T23:59:00+09:00' },
   },
   {
-    id: 'etihad-bkk-bos',
-    type: 'flight',
-    title: 'BKK → AUH → BOS',
-    date: '2026-06-02',
-    reference: 'TBD (Ellen booked)',
-    details: {
-      airline: 'Etihad',
-      cost: 'Corporate',
-      notes: 'Departs BKK 9 PM June 2. Arrives Boston 2:40 PM June 3 via Abu Dhabi.',
-    },
-    contextWindow: { start: '2026-06-02T00:00', end: '2026-06-03T16:00' },
-    status: 'confirmed',
+    id: 'insurance', type: 'insurance', title: 'Travel insurance', date: { start: '2027-05-27', end: '2027-06-12' }, ...tbd,
+    details: { notes: 'Policy number and emergency phone go here.' },
+    contextWindow: { start: '2027-05-27T08:00:00-04:00', end: '2027-05-27T23:59:00-04:00' },
   },
 ]

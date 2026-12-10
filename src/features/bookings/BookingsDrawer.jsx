@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { localDateAt } from '../../data/trip'
 import { useTheme } from '../../theme/useTheme'
 import { useAppStore } from '../../store/useAppStore'
-import { BOOKING_TYPES } from '../../data/bookings'
+import { BOOKING_TYPES, airportIso, isoToLocalInput, flightSummary } from '../../data/bookings'
 
 const TYPE_ICON = { flight: '✈', hotel: '🛏', activity: '◎', contact: '☎', transport: '→', visa: '📘', insurance: '🛡' }
 const STATUS_COLOR = { confirmed: '#22C55E', pending: '#E8A838', tbd: '#94A3B8' }
@@ -37,6 +37,10 @@ function BookingForm({ initial, onSubmit, onCancel, theme }) {
   const [status, setStatus] = useState(initial?.status || 'tbd')
   const [windowStart, setWindowStart] = useState(initial?.contextWindow?.start || '')
   const [windowEnd, setWindowEnd] = useState(initial?.contextWindow?.end || '')
+  const [from, setFrom] = useState(initial?.from || '')
+  const [to, setTo] = useState(initial?.to || '')
+  const [departs, setDeparts] = useState(isoToLocalInput(initial?.departs))
+  const [arrives, setArrives] = useState(isoToLocalInput(initial?.arrives))
   const mono = { fontFamily: 'Courier New, monospace' }
 
   const inputStyle = {
@@ -67,6 +71,10 @@ function BookingForm({ initial, onSubmit, onCancel, theme }) {
         notes: notes.trim() || undefined,
       },
       status,
+      ...(type === 'flight' ? {
+        from: from.trim().toUpperCase(), to: to.trim().toUpperCase(),
+        departs: airportIso(departs, from), arrives: airportIso(arrives, to),
+      } : {}),
       contextWindow: {
         start: windowStart || (typeof date === 'string' ? `${date}T00:00` : date?.start ? `${date.start}T00:00` : `${localDateAt(new Date())}T00:00`),
         end: windowEnd || (typeof date === 'string' ? `${date}T23:59` : date?.end ? `${date.end}T23:59` : `${localDateAt(new Date())}T23:59`),
@@ -122,6 +130,31 @@ function BookingForm({ initial, onSubmit, onCancel, theme }) {
         )}
       </div>
 
+      {type === 'flight' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ flex: 1 }}>
+              <label style={labelStyle}>FROM (AIRPORT CODE)</label>
+              <input type="text" value={from} onChange={e => setFrom(e.target.value)} maxLength={3} placeholder="BOS" style={{ ...inputStyle, ...mono, fontSize: 11, textTransform: 'uppercase' }} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <label style={labelStyle}>TO</label>
+              <input type="text" value={to} onChange={e => setTo(e.target.value)} maxLength={3} placeholder="HND" style={{ ...inputStyle, ...mono, fontSize: 11, textTransform: 'uppercase' }} />
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ flex: 1 }}>
+              <label style={labelStyle}>DEPARTS (LOCAL TIME)</label>
+              <input type="datetime-local" value={departs} onChange={e => setDeparts(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 10 }} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <label style={labelStyle}>ARRIVES (LOCAL TIME)</label>
+              <input type="datetime-local" value={arrives} onChange={e => setArrives(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 10 }} />
+            </div>
+          </div>
+        </div>
+      )}
+
       <div>
         <label style={labelStyle}>REFERENCE</label>
         <input type="text" value={reference} onChange={e => setReference(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 11 }} placeholder="confirmation # / ticket #" />
@@ -130,7 +163,7 @@ function BookingForm({ initial, onSubmit, onCancel, theme }) {
       <div style={{ display: 'flex', gap: 8 }}>
         <div style={{ flex: 1 }}>
           <label style={labelStyle}>PHONE</label>
-          <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 11 }} placeholder="+66 …" />
+          <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 11 }} placeholder="+81 … / +82 …" />
         </div>
         <div style={{ flex: 1 }}>
           <label style={labelStyle}>ADDRESS / URL</label>
@@ -195,6 +228,9 @@ function BookingRow({ booking, onEdit, theme }) {
           {bookingDateStr(booking).toUpperCase()}
           {booking.reference && <> · {booking.reference}</>}
         </div>
+        {flightSummary(booking) && (
+          <div style={{ ...mono, fontSize: 9, color: theme.text, marginTop: 3 }}>{flightSummary(booking)}</div>
+        )}
         {booking.details?.phone && (
           <div style={{ ...mono, fontSize: 10, color: theme.primary, marginTop: 3 }}>
             ☎ {booking.details.phone}

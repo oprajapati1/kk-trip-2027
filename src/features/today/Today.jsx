@@ -6,6 +6,7 @@ import { useAppStore } from '../../store/useAppStore'
 import { TRIP } from '../../data/trip'
 import { useTripNow } from '../../hooks/useCurrentPhase'
 import RainPlanCard from './RainPlanCard'
+import { flightSummary } from '../../data/bookings'
 
 const DEPARTURE = new Date(TRIP.departure)
 import CurrencyWidget from '../../components/CurrencyWidget'
@@ -104,6 +105,10 @@ function BookingCard({ booking, theme }) {
         </div>
         <span style={{ ...mono, fontSize: 9, color: theme.muted, letterSpacing: 1, flexShrink: 0 }}>{dateStr}</span>
       </div>
+
+      {flightSummary(booking) && (
+        <div style={{ ...mono, fontSize: 10, color: theme.text, marginBottom: 6 }}>{flightSummary(booking)}</div>
+      )}
 
       {ref && (
         <button
