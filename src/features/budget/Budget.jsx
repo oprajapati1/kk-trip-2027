@@ -1,35 +1,24 @@
 import { useState } from 'react'
 import { useTheme } from '../../theme/useTheme'
 import { useAppStore } from '../../store/useAppStore'
-import { useCurrency } from '../../hooks/useCurrency'
-import { useCurrentPhase } from '../../hooks/useCurrentPhase'
+import { useCurrency, CURRENCY_SYMBOL as SYM } from '../../hooks/useCurrency'
+import { useTripNow } from '../../hooks/useCurrentPhase'
 import ConversionTable from '../../components/ConversionTable'
 
-const PHASE_CURRENCY = {
-  'pre-trip': 'USD',
-  'bangkok-arrival': 'THB',
-  'vietnam': 'VND',
-  'khao-sok': 'THB',
-  'phi-phi': 'THB',
-  'chiang-mai': 'THB',
-  'vipassana': 'THB',
-  'buffer': 'THB',
-  'post-trip': 'USD',
-}
-const SYM = { USD: '$', THB: '฿', EUR: '€', VND: '₫', AED: 'د.إ' }
-const CATEGORIES = ['Food', 'Transport', 'Accommodation', 'Activity', 'Drinks', 'Other']
+const CATEGORIES = ['food', 'transport', 'shopping', 'beauty', 'activities', 'stay']
+const CATEGORY_LABEL = { food: 'Food', transport: 'Transport', shopping: 'Shopping', beauty: 'Beauty', activities: 'Activities', stay: 'Stay' }
 
 function SpendSheet({ onClose }) {
   const theme = useTheme()
-  const phase = useCurrentPhase()
+  const { phase } = useTripNow()
   const rates = useCurrency()
   const addSpend = useAppStore(s => s.addSpend)
   const [amount, setAmount] = useState('')
-  const [cat, setCat] = useState('Food')
+  const [cat, setCat] = useState('food')
   const [note, setNote] = useState('')
   const mono = { fontFamily: 'Courier New, monospace' }
 
-  const localCurrency = PHASE_CURRENCY[phase] || 'USD'
+  const localCurrency = phase.currency || 'USD'
   const sym = SYM[localCurrency]
 
   function toUSD(val) {
@@ -89,7 +78,7 @@ function SpendSheet({ onClose }) {
               border: `1px solid ${cat === c ? theme.primary : theme.border}`,
               color: cat === c ? theme.primary : theme.muted,
               fontFamily: 'Courier New, monospace', fontSize: 9, cursor: 'pointer',
-            }}>{c}</button>
+            }}>{CATEGORY_LABEL[c]}</button>
           ))}
         </div>
 
@@ -132,6 +121,9 @@ export default function Budget() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div style={{ ...mono, fontSize: 8, letterSpacing: 2, color: theme.muted }}>TRIP TOTAL</div>
         <div style={{ ...mono, fontSize: 20, color: theme.primary }}>${total.toFixed(2)}</div>
+      </div>
+      <div style={{ ...mono, fontSize: 9, color: theme.muted, letterSpacing: 1, marginTop: -10, marginBottom: 16 }}>
+        ~$100/day · shopping $300–700 · treatments $400–800
       </div>
 
       {days.length === 0 && (

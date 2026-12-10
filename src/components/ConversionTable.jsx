@@ -1,24 +1,22 @@
 import { useState } from 'react'
 import { useTheme } from '../theme/useTheme'
 import { useCurrency } from '../hooks/useCurrency'
+import { useTripNow } from '../hooks/useCurrentPhase'
 
 // Bidirectional converter — type in either box, the other updates.
 // Pick any currency on either side via dropdown.
 
 const CURRENCIES = [
-  { code: 'USD', label: 'US Dollar',         sym: '$' },
-  { code: 'THB', label: 'Thai Baht',         sym: '฿' },
-  { code: 'VND', label: 'Vietnamese Dong',   sym: '₫' },
-  { code: 'EUR', label: 'Euro',              sym: '€' },
-  { code: 'AED', label: 'UAE Dirham',        sym: 'د.إ' },
-  { code: 'IDR', label: 'Indonesian Rupiah', sym: 'Rp' },
+  { code: 'USD', label: 'US Dollar',    sym: '$' },
+  { code: 'JPY', label: 'Japanese Yen', sym: '¥' },
+  { code: 'KRW', label: 'Korean Won',   sym: '₩' },
 ]
 
 const CODE_TO_LABEL = Object.fromEntries(CURRENCIES.map(c => [c.code, c.label]))
 
 function formatVal(val, currency) {
   if (!isFinite(val)) return ''
-  if (currency === 'VND' || currency === 'IDR') return Math.round(val).toLocaleString()
+  if (currency === 'JPY' || currency === 'KRW') return Math.round(val).toLocaleString()
   if (val < 0.01 && val > 0) return val.toFixed(4)
   return (Math.round(val * 100) / 100).toString()
 }
@@ -29,7 +27,8 @@ export default function ConversionTable() {
   const mono = { fontFamily: 'Courier New, monospace' }
 
   // Anchor side = the one the user last typed in. Other side derives.
-  const [from, setFrom] = useState({ currency: 'THB', value: '1' })
+  const { phase } = useTripNow()
+  const [from, setFrom] = useState(() => ({ currency: phase.currency === 'KRW' ? 'KRW' : 'JPY', value: '1000' }))
   const [to, setTo] = useState({ currency: 'USD' })
 
   // rates[X] = "1 USD = X local"

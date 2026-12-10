@@ -1,37 +1,24 @@
 import { useState } from 'react'
 import { useTheme } from '../theme/useTheme'
-import { useCurrentPhase } from '../hooks/useCurrentPhase'
-import { useCurrency } from '../hooks/useCurrency'
+import { useTripNow } from '../hooks/useCurrentPhase'
+import { useCurrency, CURRENCY_SYMBOL as SYM } from '../hooks/useCurrency'
 
-const PHASE_CURRENCY = {
-  'pre-trip': 'USD',
-  'bangkok-arrival': 'THB',
-  'vietnam': 'VND',
-  'khao-sok': 'THB',
-  'phi-phi': 'THB',
-  'chiang-mai': 'THB',
-  'vipassana': 'THB',
-  'buffer': 'THB',
-  'post-trip': 'USD',
-}
-const SYM = { USD: '$', THB: '฿', EUR: '€', AED: 'د.إ', VND: '₫' }
-const ROW_CURRENCIES = ['USD', 'THB', 'VND', 'EUR', 'AED']
+const ROW_CURRENCIES = ['USD', 'JPY', 'KRW']
 
 function formatLocal(val, currency) {
-  if (currency === 'VND') return Math.round(val).toLocaleString()
-  if (currency === 'IDR') return Math.round(val).toLocaleString()
+  if (currency === 'JPY' || currency === 'KRW') return Math.round(val).toLocaleString()
   return val.toFixed(2)
 }
 
 export default function CurrencyWidget() {
   const theme = useTheme()
-  const phase = useCurrentPhase()
+  const { phase } = useTripNow()
   const rates = useCurrency()
   const [expanded, setExpanded] = useState(false)
   const [input, setInput] = useState({ currency: 'USD', value: '' })
   const mono = { fontFamily: 'Courier New, monospace' }
 
-  const activeCurrency = PHASE_CURRENCY[phase] || 'USD'
+  const activeCurrency = phase.currency || 'USD'
 
   function toUSD(value, currency) {
     const n = parseFloat(value) || 0
@@ -56,9 +43,7 @@ export default function CurrencyWidget() {
     const localRate = fromUSD(1, activeCurrency)
     const pill = activeCurrency === 'USD'
       ? 'USD'
-      : activeCurrency === 'VND'
-        ? `₫ ${Math.round(localRate).toLocaleString()} / $1`
-        : `${SYM[activeCurrency]} ${localRate.toFixed(activeCurrency === 'EUR' ? 2 : 0)} / $1`
+      : `${SYM[activeCurrency]} ${Math.round(localRate).toLocaleString()} / $1`
     return (
       <button
         onClick={() => setExpanded(true)}

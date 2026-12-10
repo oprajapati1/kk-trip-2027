@@ -1,22 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { getStaticRates, parseCurrencyResponse } from '../hooks/useCurrency'
+import { getStaticRates, parseCurrencyResponse, formatMoney } from '../hooks/useCurrency'
 
 describe('useCurrency', () => {
-  it('returns static fallback rates for all trip currencies', () => {
-    const rates = getStaticRates()
-    expect(rates.THB).toBeCloseTo(32.79)
-    expect(rates.EUR).toBeCloseTo(0.855)
-    expect(rates.AED).toBeCloseTo(3.6735)
-    expect(rates.VND).toBe(26316)
-  })
-
-  it('parses API response to rates object', () => {
-    const mockResponse = {
-      conversion_rates: { EUR: 0.91, AED: 3.67, THB: 35.2, VND: 26000, IDR: 16500 }
-    }
-    const rates = parseCurrencyResponse(mockResponse)
-    expect(rates.THB).toBe(35.2)
-    expect(rates.VND).toBe(26000)
-    expect(rates.AED).toBe(3.67)
+  it('has only trip currencies', () => expect(Object.keys(getStaticRates()).sort()).toEqual(['JPY', 'KRW']))
+  it('parses the API response', () => expect(parseCurrencyResponse({ conversion_rates: { JPY: 151.2, KRW: 1388.5, EUR: 0.9 } })).toEqual({ JPY: 151.2, KRW: 1388.5 }))
+  it('formats money', () => {
+    expect(formatMoney(12.5, 'USD')).toBe('$12.50')
+    expect(formatMoney(1499.6, 'JPY')).toBe('¥1,500')
+    expect(formatMoney(14000.4, 'KRW')).toBe('₩14,000')
   })
 })

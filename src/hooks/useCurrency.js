@@ -1,24 +1,28 @@
 import { useState, useEffect } from 'react'
 
-const CACHE_KEY = 'sea-currency-cache-v2'                          // bumped — schema added AED/VND
+const CACHE_KEY = 'kk-currency-cache'
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000
 
-// Static fallback. Rates are "1 USD = X local". Updated May 4 2026.
+// Static fallback. Rates are "1 USD = X local". Checked 2026-12-09
+// (Korea Customs table ~1,405 KRW; JPY from the ~9.35 KRW/JPY cross rate).
 export const getStaticRates = () => ({
-  EUR: 0.855,
-  AED: 3.6735,
-  THB: 32.79,
-  VND: 26316,
-  IDR: 16400,                                                       // legacy, kept for back-compat
+  JPY: 150,
+  KRW: 1405,
 })
 
 export const parseCurrencyResponse = (data) => ({
-  EUR: data.conversion_rates.EUR,
-  AED: data.conversion_rates.AED,
-  THB: data.conversion_rates.THB,
-  VND: data.conversion_rates.VND,
-  IDR: data.conversion_rates.IDR,
+  JPY: data.conversion_rates.JPY,
+  KRW: data.conversion_rates.KRW,
 })
+
+export const CURRENCY_SYMBOL = { USD: '$', JPY: '¥', KRW: '₩' }
+export const CURRENCY_LABEL = { USD: 'US Dollar', JPY: 'Japanese Yen', KRW: 'Korean Won' }
+
+export function formatMoney(value, currency) {
+  const sym = CURRENCY_SYMBOL[currency] ?? ''
+  if (currency === 'JPY' || currency === 'KRW') return sym + Math.round(value).toLocaleString('en-US')
+  return sym + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
 
 export function useCurrency() {
   const [rates, setRates] = useState(() => {
