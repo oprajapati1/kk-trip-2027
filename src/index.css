@@ -1,21 +1,21 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  background: #0A0A0F;
-  color: #E8E6E1;
-  font-family: 'Geist', system-ui, sans-serif;
+  background: var(--app-bg, #F3EEE8);
+  color: var(--app-text, #3E2A31);
+  font-family: 'Nunito', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
 
-button { font-family: inherit; }
+button, input, select, textarea { font-family: inherit; }
 
 /* Scrollbar hide */
 ::-webkit-scrollbar { display: none; }
 * { scrollbar-width: none; }
 
 /* Mapbox overrides */
-.mapboxgl-ctrl-attrib { font-size: 9px !important; opacity: 0.4 !important; }
+.mapboxgl-ctrl-attrib { font-size: 10px !important; opacity: 0.5 !important; }
 .mapboxgl-ctrl-logo { display: none !important; }
 .mapboxgl-ctrl-bottom-left { bottom: 8px !important; left: 8px !important; }
 
