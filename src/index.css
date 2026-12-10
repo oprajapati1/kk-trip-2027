@@ -57,5 +57,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 /* Map "my location" button sits under the light/dark and whole-trip buttons */
-.mapboxgl-ctrl-top-right { top: 96px !important; right: 4px !important; }
+/* my-location button sits under the two 40px buttons, below the phone's notch */
+.mapboxgl-ctrl-top-right { top: calc(env(safe-area-inset-top, 0px) + 114px) !important; right: 2px !important; }
+.mapboxgl-ctrl-top-right .mapboxgl-ctrl-group button { width: 40px; height: 40px; }
 .mapboxgl-ctrl-group { border-radius: 99px !important; overflow: hidden; }

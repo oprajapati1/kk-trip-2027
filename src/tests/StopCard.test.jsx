@@ -50,3 +50,11 @@ describe('StopCard number', () => {
     expect(screen.getByLabelText('Stop 2')).toHaveTextContent('2')
   })
 })
+
+describe('StopCard prices', () => {
+  it('shows dollars first with the yen after', () => {
+    render(<StopCard pin={{ ...full, cost: 'Bowls from ¥500', tips: 'Draw a fortune (¥100).' }} phaseKey="tokyo" />)
+    expect(screen.getByText('Bowls from $3 (¥500)')).toBeInTheDocument()
+    expect(screen.getByText('Draw a fortune ($1 · ¥100).')).toBeInTheDocument()
+  })
+})

@@ -8,13 +8,17 @@ const NAV_HEIGHT = 56 // px — bottom nav height
 export default function DrawerPanel({ children }) {
   const theme = useTheme()
   const { drawerOpen, setDrawerOpen } = useAppStore()
-  const startY = useRef(0)
+  const start = useRef({ x: 0, y: 0 })
 
-  const handleTouchStart = e => { startY.current = e.touches[0].clientY }
+  // Only the top bar (handle + day row) opens/closes the panel, so scrolling
+  // the day's plan never collapses it. Sideways swipes along the day row are ignored.
+  const handleTouchStart = e => { start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }
   const handleTouchEnd = e => {
-    const delta = e.changedTouches[0].clientY - startY.current
-    if (delta < -30) setDrawerOpen(true)
-    if (delta > 30) setDrawerOpen(false)
+    const dy = e.changedTouches[0].clientY - start.current.y
+    const dx = e.changedTouches[0].clientX - start.current.x
+    if (Math.abs(dx) > Math.abs(dy)) return
+    if (dy < -30) setDrawerOpen(true)
+    if (dy > 30) setDrawerOpen(false)
   }
 
   // Collapsed: shows ~80px above the nav bar (handle + timeline)
@@ -34,19 +38,19 @@ export default function DrawerPanel({ children }) {
         display: 'flex', flexDirection: 'column',
         willChange: 'transform',
       }}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
     >
+      <div data-testid="drawer-grabber" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} style={{ flexShrink: 0 }}>
       {/* Drag handle */}
       <div
-        style={{ display: 'flex', justifyContent: 'center', padding: '8px 0 2px', cursor: 'pointer', flexShrink: 0 }}
+        style={{ display: 'flex', justifyContent: 'center', padding: '10px 0 6px', cursor: 'pointer', flexShrink: 0 }}
         onClick={() => setDrawerOpen(!drawerOpen)}
       >
-        <div style={{ width: 36, height: 3, borderRadius: 2, background: theme.border }} />
+        <div style={{ width: 40, height: 5, borderRadius: 3, background: theme.border }} />
       </div>
 
       {/* Timeline strip always visible */}
       <DayTimeline />
+      </div>
 
       {/* Scrollable panel content */}
       <div style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>

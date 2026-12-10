@@ -31,12 +31,12 @@ export default function FloatingTodayCard() {
   }
 
   const chipBtn = {
-    display: 'flex', alignItems: 'center', justifyContent: 'center', width: 34, height: 34, borderRadius: '50%',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: '50%',
     background: theme.glassBackground, border: `1px solid ${theme.border}`, color: theme.text, cursor: 'pointer',
   }
 
   return (
-    <div style={{ position: 'absolute', top: 12, left: 12, right: 12, zIndex: 20, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, pointerEvents: 'none' }}>
+    <div style={{ position: 'absolute', top: 'calc(env(safe-area-inset-top, 0px) + 14px)', left: 12, right: 12, zIndex: 20, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, pointerEvents: 'none' }}>
       <div
         className="glass-panel"
         style={{
@@ -80,7 +80,7 @@ export default function FloatingTodayCard() {
         )}
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <button
         onClick={() => setThemeMode(dark ? 'light' : 'dark')}
         aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -88,7 +88,7 @@ export default function FloatingTodayCard() {
         className="glass-panel"
         style={{ ...chipBtn, pointerEvents: 'auto' }}
       >
-        {dark ? <IconSun size={18} stroke={1.8} aria-hidden="true" /> : <IconMoon size={18} stroke={1.8} aria-hidden="true" />}
+        {dark ? <IconSun size={20} stroke={1.8} aria-hidden="true" /> : <IconMoon size={20} stroke={1.8} aria-hidden="true" />}
       </button>
       <button
         onClick={showWholeTrip}
@@ -97,7 +97,7 @@ export default function FloatingTodayCard() {
         className="glass-panel"
         style={{ ...chipBtn, pointerEvents: 'auto' }}
       >
-        <IconWorld size={18} stroke={1.8} aria-hidden="true" />
+        <IconWorld size={20} stroke={1.8} aria-hidden="true" />
       </button>
       </div>
     </div>

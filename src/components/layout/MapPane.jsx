@@ -77,12 +77,12 @@ export default function MapPane({ onPinTap }) {
     // Read the drawer now (not from the last render): she may have swiped it since.
     const drawerOpen = useAppStore.getState().drawerOpen
     const phone = window.innerWidth < 768
-    const top = 60
+    const top = 84 // clears the title card and the buttons beside it
     // open drawer covers 70% of the screen plus the 56px tab bar; +36 leaves room for the name under a pin
     const wanted = phone ? (drawerOpen ? Math.round(window.innerHeight * 0.70) + 92 : 170) : 50
     // Always leave at least 100px of map to frame the stops in (a phone turned sideways is short).
     const bottom = Math.max(0, Math.min(wanted, window.innerHeight - top - 100))
-    return { top, left: 40, right: 50, bottom }
+    return { top, left: 40, right: 64, bottom }
   }
 
   // Whole-trip view: extra room at the sides for the city bubbles that hang off each point.

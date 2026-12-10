@@ -19,3 +19,13 @@ describe('map buttons', () => {
     expect(useAppStore.getState().tripViewNonce).toBe(1)
   })
 })
+
+describe('top buttons on a phone with a notch', () => {
+  it('sit below the notch and are easy to tap', () => {
+    window.matchMedia = vi.fn().mockImplementation(q => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }))
+    const { container } = render(<FloatingTodayCard />)
+    expect(container.firstChild.style.top).toContain('safe-area-inset-top')
+    const btn = screen.getByRole('button', { name: /switch to (dark|light) mode/i })
+    expect(parseInt(btn.style.width)).toBeGreaterThanOrEqual(40)
+  })
+})

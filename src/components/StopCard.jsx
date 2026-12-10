@@ -2,6 +2,8 @@ import { IconClock, IconTicket, IconTrain, IconBulb, IconNavigation, IconMap } f
 import { useTheme } from '../theme/useTheme'
 import { TypeIcon } from './icons'
 import { mapsLinks } from '../data/mapsLinks'
+import { withDollars } from '../data/prices'
+import { useCurrency } from '../hooks/useCurrency'
 
 function Chip({ icon, children, theme }) {
   return (
@@ -18,9 +20,11 @@ function Chip({ icon, children, theme }) {
 // tip, and buttons that open it in Google Maps (and Naver Map in Korea).
 export default function StopCard({ pin, phaseKey, when, number }) {
   const theme = useTheme()
+  const rates = useCurrency()
+  const $ = t => withDollars(t, rates)
   const tone = theme.typeColor(pin.type)
   const links = mapsLinks(pin, phaseKey)
-  const chips = [pin.hours && { icon: <IconClock size={13} stroke={1.8} aria-hidden="true" />, text: pin.hours }, pin.cost && { icon: <IconTicket size={13} stroke={1.8} aria-hidden="true" />, text: pin.cost }].filter(Boolean)
+  const chips = [pin.hours && { icon: <IconClock size={13} stroke={1.8} aria-hidden="true" />, text: pin.hours }, pin.cost && { icon: <IconTicket size={13} stroke={1.8} aria-hidden="true" />, text: $(pin.cost) }].filter(Boolean)
 
   return (
     <div style={{ background: theme.card, border: `1px solid ${theme.border}`, borderRadius: 16, padding: '12px 14px' }}>
@@ -43,7 +47,7 @@ export default function StopCard({ pin, phaseKey, when, number }) {
         </div>
       </div>
 
-      {pin.note && <p style={{ fontSize: 14, color: theme.body, lineHeight: 1.55, margin: '0 0 8px' }}>{pin.note}</p>}
+      {pin.note && <p style={{ fontSize: 14, color: theme.body, lineHeight: 1.55, margin: '0 0 8px' }}>{$(pin.note)}</p>}
 
       {chips.length > 0 && (
         <div data-testid="stop-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
@@ -54,7 +58,7 @@ export default function StopCard({ pin, phaseKey, when, number }) {
       {pin.practical && (
         <div style={{ display: 'flex', gap: 7, fontSize: 13, color: theme.body, lineHeight: 1.5, marginBottom: 8 }}>
           <IconTrain size={15} stroke={1.8} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2, color: theme.muted }} />
-          <span>{pin.practical}</span>
+          <span>{$(pin.practical)}</span>
         </div>
       )}
 
@@ -64,7 +68,7 @@ export default function StopCard({ pin, phaseKey, when, number }) {
           background: theme.tipBg, color: theme.tipText, marginBottom: links.length ? 10 : 0,
         }}>
           <IconBulb size={15} stroke={1.8} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
-          <span>{pin.tips}</span>
+          <span>{$(pin.tips)}</span>
         </div>
       )}
 

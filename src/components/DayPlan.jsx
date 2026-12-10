@@ -2,6 +2,8 @@ import { IconSun, IconSunHigh, IconMoon, IconMapPin, IconListDetails } from '@ta
 import { useTheme } from '../theme/useTheme'
 import { Section } from './ui'
 import StopCard from './StopCard'
+import { withDollars } from '../data/prices'
+import { useCurrency } from '../hooks/useCurrency'
 
 const SLOTS = [
   { key: 'morning', label: 'Morning', icon: IconSun },
@@ -12,6 +14,7 @@ const SLOTS = [
 // The plan for a day (morning / afternoon / evening, in full) followed by every stop as a card.
 export default function DayPlan({ day }) {
   const theme = useTheme()
+  const rates = useCurrency()
   return (
     <>
       {day.blocks && (
@@ -22,7 +25,7 @@ export default function DayPlan({ day }) {
                 <s.icon size={18} stroke={1.8} aria-hidden="true" style={{ color: theme.primary, flexShrink: 0, marginTop: 2 }} />
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: theme.text, marginBottom: 2 }}>{s.label}</div>
-                  <div style={{ fontSize: 14, color: theme.body, lineHeight: 1.55 }}>{day.blocks[s.key]}</div>
+                  <div style={{ fontSize: 14, color: theme.body, lineHeight: 1.55 }}>{withDollars(day.blocks[s.key], rates)}</div>
                 </div>
               </div>
             ))}
