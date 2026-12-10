@@ -4,7 +4,7 @@ import { useTheme } from '../../theme/useTheme'
 import { useAppStore } from '../../store/useAppStore'
 import { ROUTE_COORDS } from '../../data/locations'
 import { DAILY_LOCATIONS } from '../../data/dailyLocations'
-import { CITY_STOPS, TRAVEL_LEGS, CITY_ZOOM, dayRoute, nearbyStops } from '../../data/mapData'
+import { CITY_STOPS, CITY_ANCHOR, TRAVEL_LEGS, CITY_ZOOM, dayRoute, nearbyStops, focusPins } from '../../data/mapData'
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN || ''
 
@@ -75,14 +75,23 @@ export default function MapPane({ onPinTap }) {
   // Leave room for the bottom drawer on phones so flown-to places land in the visible part.
   function padding() {
     const phone = window.innerWidth < 768
-    return { top: 70, left: 30, right: 30, bottom: phone ? (drawerOpen ? Math.round(window.innerHeight * 0.66) : 150) : 40 }
+    // open drawer covers 70% of the screen plus the 56px tab bar; +36 leaves room for the name under a pin
+    return { top: 60, left: 40, right: 50, bottom: phone ? (drawerOpen ? Math.round(window.innerHeight * 0.70) + 92 : 170) : 50 }
+  }
+
+  // Whole-trip view: extra room at the sides for the city bubbles that hang off each point.
+  function tripPadding() {
+    const p = padding()
+    return { top: 110, left: 95, right: 105, bottom: p.bottom + 50 }
   }
 
   function applyZoomVisibility() {
     if (!map.current) return
-    const zoomedOut = map.current.getZoom() < CITY_ZOOM
-    overview.current.forEach(m => { m.el.style.display = zoomedOut ? '' : 'none' })
-    smalls.current.forEach(m => { m.el.style.display = zoomedOut ? 'none' : '' })
+    const zoom = map.current.getZoom()
+    const zoomedOut = zoom < CITY_ZOOM
+    const show = (e, on) => { e.style.visibility = on ? 'visible' : 'hidden'; e.style.pointerEvents = on ? 'auto' : 'none' }
+    overview.current.forEach(m => show(m.el, zoomedOut && zoom >= (m.minZoom || 0)))
+    smalls.current.forEach(m => show(m.el, !zoomedOut))
   }
 
   // Init map once
@@ -92,7 +101,7 @@ export default function MapPane({ onPinTap }) {
       container: mapContainer.current,
       style: theme.mapStyle,
       bounds: TRIP_BOUNDS,
-      fitBoundsOptions: { padding: 60 },
+      fitBoundsOptions: { padding: tripPadding() },
       projection: 'globe',
       attributionControl: false,
     })
@@ -131,28 +140,31 @@ export default function MapPane({ onPinTap }) {
 
     for (const city of CITY_STOPS) {
       const box = el('button', [
-        'display:flex', 'align-items:center', 'gap:6px', 'padding:6px 12px 6px 8px', 'border-radius:99px', 'cursor:pointer',
-        `background:${t.card}`, `border:2px solid ${city.color}`, `color:${t.text}`, `font:700 14px ${FONT}`,
-        `box-shadow:0 2px 8px ${t.scrim}`, 'white-space:nowrap',
+        'display:flex', 'align-items:center', 'gap:6px', 'padding:4px 10px 4px 6px', 'border-radius:14px', 'cursor:pointer',
+        `background:${t.card}`, `border:2px solid ${city.color}`, `color:${t.text}`, 'text-align:left',
+        `box-shadow:0 2px 8px ${t.scrim}`, 'white-space:nowrap', 'margin:3px',
       ])
       box.setAttribute('aria-label', `${city.label}, ${city.nights} night${city.nights === 1 ? '' : 's'}. Open the first day there`)
-      box.appendChild(el('span', ['font-size:16px'], city.flag))
-      box.appendChild(el('span', [], city.label))
-      box.appendChild(el('span', [`font:600 12px ${FONT}`, `color:${t.muted}`], `${city.nights} night${city.nights === 1 ? '' : 's'}`))
+      box.appendChild(el('span', ['font-size:18px', 'line-height:1'], city.flag))
+      const words = el('span', ['display:flex', 'flex-direction:column', 'line-height:1.15'])
+      words.appendChild(el('span', [`font:700 14px ${FONT}`], city.label))
+      words.appendChild(el('span', [`font:600 12px ${FONT}`, `color:${t.muted}`], `${city.nights} night${city.nights === 1 ? '' : 's'}`))
+      box.appendChild(words)
       box.addEventListener('click', e => {
         e.stopPropagation()
-        setSelectedDay(city.firstDate)
+        setSelectedDay(city.openDate)
         setActivePanel('today')
       })
-      overview.current.push({ el: box, marker: new mapboxgl.Marker({ element: box, anchor: 'bottom' }).setLngLat(city.coords).addTo(map.current) })
+      overview.current.push({ el: box, marker: new mapboxgl.Marker({ element: box, anchor: CITY_ANCHOR[city.key] || 'bottom' }).setLngLat(city.coords).addTo(map.current) })
     }
 
     for (const leg of TRAVEL_LEGS) {
       const tag = el('div', [
         `font:600 12px ${FONT}`, `color:${t.muted}`, `background:${t.glassBackground}`, 'padding:2px 8px',
         'border-radius:99px', `border:1px solid ${t.border}`, 'white-space:nowrap', 'pointer-events:none',
-      ], `${leg.mode === 'flight' ? '✈︎' : '🚆'} ${leg.label}`)
-      overview.current.push({ el: tag, marker: new mapboxgl.Marker({ element: tag, anchor: 'center' }).setLngLat(leg.mid).addTo(map.current) })
+      ], `${leg.mode === 'flight' ? '✈︎' : '🚆'} ${leg.short}`)
+      tag.title = leg.label
+      overview.current.push({ el: tag, minZoom: leg.minZoom, marker: new mapboxgl.Marker({ element: tag, anchor: 'center' }).setLngLat(leg.mid).addTo(map.current) })
     }
     applyZoomVisibility()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -183,7 +195,7 @@ export default function MapPane({ onPinTap }) {
 
     for (const { pin, date, dayNum } of others) {
       const tone = t.typeColor(pin.type)
-      const dot = el('div', ['width:14px', 'height:14px', 'cursor:pointer', 'position:relative'])
+      const dot = el('div', ['width:14px', 'height:14px', 'cursor:pointer'])
       dot.appendChild(el('div', [
         'width:12px', 'height:12px', 'border-radius:50%', `background:${tone.bg}`, `border:2px solid ${tone.fg}`,
         'opacity:0.85', 'pointer-events:none',
@@ -200,7 +212,7 @@ export default function MapPane({ onPinTap }) {
     if (day) {
       day.pins.filter(hasCoords).forEach((pin, i) => {
         const tone = t.typeColor(pin.type)
-        const wrap = el('div', ['width:28px', 'height:28px', 'cursor:pointer', 'position:relative'])
+        const wrap = el('div', ['width:28px', 'height:28px', 'cursor:pointer'])
         const badge = el('div', [
           'width:28px', 'height:28px', 'border-radius:50%', 'display:flex', 'align-items:center', 'justify-content:center',
           `background:${tone.bg}`, `border:3px solid ${tone.fg}`, `color:${tone.fg}`, `font:700 13px ${FONT}`,
@@ -230,19 +242,27 @@ export default function MapPane({ onPinTap }) {
     const was = prevDay.current
     prevDay.current = selectedDay
     if (!selectedDay) {
-      if (was) map.current.fitBounds?.(TRIP_BOUNDS, { padding: padding(), duration: 1000 })
+      if (was) map.current.fitBounds?.(TRIP_BOUNDS, { padding: tripPadding(), duration: 1000 })
       return
     }
     const day = DAILY_LOCATIONS.find(d => d.date === selectedDay)
     if (!day) return
-    map.current.flyTo({ center: day.camera.center, zoom: day.camera.zoom, padding: padding(), duration: 1200, curve: 1.4, essential: true })
+    // Fit the day's stops into the part of the map she can actually see (above the drawer on a phone).
+    const pts = focusPins(day).map(p => p.coords)
+    if (pts.length >= 2) {
+      const lons = pts.map(p => p[0]), lats = pts.map(p => p[1])
+      map.current.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+        { padding: padding(), maxZoom: 15, duration: 1200, essential: true })
+    } else {
+      map.current.flyTo({ center: pts[0] || day.camera.center, zoom: pts.length ? 14 : day.camera.zoom, padding: padding(), duration: 1200, essential: true })
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedDay])
 
   // "Whole trip" button.
   useEffect(() => {
     if (!map.current || !tripViewNonce) return
-    map.current.fitBounds?.(TRIP_BOUNDS, { padding: padding(), duration: 1000 })
+    map.current.fitBounds?.(TRIP_BOUNDS, { padding: tripPadding(), duration: 1000 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tripViewNonce])
 

@@ -57,3 +57,34 @@ describe('nearbyStops', () => {
     expect(near.every(n => DAILY_LOCATIONS.find(x => x.date === n.date).phase === 'tokyo')).toBe(true)
   })
 })
+
+describe('map layout', () => {
+  it('gives every city a bubble direction and every leg a short label', async () => {
+    const { CITY_ANCHOR } = await import('../data/mapData')
+    for (const c of CITY_STOPS) expect(CITY_ANCHOR[c.key]).toBeTruthy()
+    expect(TRAVEL_LEGS.map(l => l.short)).toEqual(['80 min', '2 h', '2 h', '1 h 10'])
+    expect(TRAVEL_LEGS[0].minZoom).toBeGreaterThan(5)
+  })
+})
+
+describe('where a city bubble takes her', () => {
+  it('opens the first day actually spent in the city, skipping arrival days', () => {
+    expect(Object.fromEntries(CITY_STOPS.map(c => [c.key, c.openDate]))).toEqual({
+      tokyo: '2027-05-29', hakone: '2027-06-03', osaka: '2027-06-04', jeju: '2027-06-06', seoul: '2027-06-08',
+    })
+  })
+})
+
+describe('focusPins', () => {
+  it('frames a travel day on the city, not the airport or station', async () => {
+    const { focusPins } = await import('../data/mapData')
+    const types = focusPins(day('2027-06-04')).map(p => p.type)
+    expect(types).not.toContain('transport')
+    expect(focusPins(day('2027-06-06')).map(p => p.type)).not.toContain('departure')
+  })
+  it('keeps every stop when there are fewer than two others', async () => {
+    const { focusPins } = await import('../data/mapData')
+    const d = { pins: [{ type: 'arrival', coords: [1, 1] }, { type: 'food', coords: [2, 2] }] }
+    expect(focusPins(d)).toHaveLength(2)
+  })
+})

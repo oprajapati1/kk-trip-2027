@@ -6,7 +6,7 @@ const flyTo = vi.fn()
 vi.mock('mapbox-gl', () => {
   class Map {
     constructor() { this.handlers = {} }
-    addControl() {} on() {} remove() {} setStyle() {} getZoom() { return 12 } fitBounds() {}
+    addControl() {} on() {} remove() {} setStyle() {} getZoom() { return 12 } fitBounds(...a) { flyTo(...a) }
     flyTo(...a) { flyTo(...a) }
   }
   class Marker { setLngLat() { return this } addTo() { return this } remove() {} }
