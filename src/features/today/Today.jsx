@@ -3,7 +3,10 @@ import { useTheme } from '../../theme/useTheme'
 import { useWeather } from '../../hooks/useWeather'
 import { DAILY_LOCATIONS } from '../../data/dailyLocations'
 import { useAppStore } from '../../store/useAppStore'
-import { DEPARTURE, TRIP_START, VIPASSANA_START } from '../../data/phases'
+import { TRIP } from '../../data/trip'
+import { useTripNow } from '../../hooks/useCurrentPhase'
+
+const DEPARTURE = new Date(TRIP.departure)
 import CurrencyWidget from '../../components/CurrencyWidget'
 import DayDetail from './DayDetail'
 
@@ -157,10 +160,8 @@ export default function Today() {
   const cd = useCountdown(DEPARTURE)
   const mono = { fontFamily: 'Courier New, monospace' }
 
-  const now = new Date()
-  const todayStr = now.toISOString().slice(0, 10)
-  const dayNum = Math.ceil((now - TRIP_START) / 86400000)
-  const isOnTrip = dayNum >= 1 && dayNum <= 21
+  const { now, date: todayStr, dayNum } = useTripNow()
+  const isOnTrip = dayNum !== null
   const todayData = DAILY_LOCATIONS.find(d => d.date === todayStr)
 
   // If a non-today day is selected, render that day's detail view instead.
@@ -170,19 +171,6 @@ export default function Today() {
 
   const activeBookingsList = activeBookings(bookings, now).slice(0, 2)
   const reminders = urgentRemindersFor(todos, bookings, now)
-
-  // Vipassana days are handled by the full-screen overlay in App.jsx; the panel stays mounted
-  // for the journal nav but Today shouldn't try to render booking/agenda noise.
-  const isVipassana = theme.phase === 'vipassana'
-  if (isVipassana) {
-    const vipDay = Math.min(10, Math.max(1, Math.ceil((now - VIPASSANA_START) / 86400000)))
-    return (
-      <div style={{ padding: '24px 16px', textAlign: 'center', color: theme.muted }}>
-        <div style={{ fontSize: 22, fontWeight: 300, color: theme.text, marginBottom: 6 }}>Day {vipDay} of 10</div>
-        <div style={{ ...mono, fontSize: 9, letterSpacing: 3 }}>NOBLE SILENCE</div>
-      </div>
-    )
-  }
 
   return (
     <div style={{ padding: '16px 16px 80px' }}>

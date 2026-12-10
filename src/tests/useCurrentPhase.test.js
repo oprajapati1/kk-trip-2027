@@ -1,37 +1,59 @@
-import { describe, it, expect } from 'vitest'
-import { computePhase } from '../hooks/useCurrentPhase'
+import { describe, it, expect, vi } from 'vitest'
+import { renderHook, act } from '@testing-library/react'
+import { phaseAt, localDateAt, dayNumberAt } from '../data/trip'
+import { useTripNow } from '../hooks/useCurrentPhase'
 
-describe('computePhase', () => {
-  it('returns pre-trip before May 14', () => {
-    expect(computePhase(new Date('2026-05-01'))).toBe('pre-trip')
+describe('phaseAt', () => {
+  it('is pre-trip before departure', () => expect(phaseAt(new Date('2027-05-27T16:59:00-04:00')).key).toBe('pre-trip'))
+  it('is transit-out at departure', () => expect(phaseAt(new Date('2027-05-27T17:00:00-04:00')).key).toBe('transit-out'))
+  it('is tokyo at placeholder landing', () => expect(phaseAt(new Date('2027-05-29T00:00:00+09:00')).key).toBe('tokyo'))
+  it('uses the booked arrival when present', () => {
+    const b = [{ id: 'flight-bos-tyo', arrives: '2027-05-28T22:10:00+09:00' }]
+    expect(phaseAt(new Date('2027-05-28T23:00:00+09:00'), b).key).toBe('tokyo')
   })
-  it('returns bangkok-arrival on May 14', () => {
-    expect(computePhase(new Date('2026-05-14'))).toBe('bangkok-arrival')
+  it('ignores a blank or missing override', () => {
+    expect(phaseAt(new Date('2027-05-28T23:00:00+09:00'), [{ id: 'flight-bos-tyo', arrives: '' }]).key).toBe('transit-out')
+    expect(phaseAt(new Date('2027-05-28T23:00:00+09:00'), []).key).toBe('transit-out')
   })
-  it('returns vietnam on May 16-17', () => {
-    expect(computePhase(new Date('2026-05-16'))).toBe('vietnam')
-    expect(computePhase(new Date('2026-05-17'))).toBe('vietnam')
+  it('switches at local midnight', () => {
+    expect(phaseAt(new Date('2027-06-02T23:59:00+09:00')).key).toBe('tokyo')
+    expect(phaseAt(new Date('2027-06-03T00:00:00+09:00')).key).toBe('hakone')
+    expect(phaseAt(new Date('2027-06-06T23:59:00+09:00')).key).toBe('jeju')
+    expect(phaseAt(new Date('2027-06-07T00:00:00+09:00')).key).toBe('seoul')
   })
-  it('returns khao-sok on May 18-20', () => {
-    expect(computePhase(new Date('2026-05-19'))).toBe('khao-sok')
-    expect(computePhase(new Date('2026-05-20'))).toBe('khao-sok')
+  it('is post-trip after placeholder landing (KE91 lands mid-morning)', () => {
+    expect(phaseAt(new Date('2027-06-12T10:29:00-04:00')).key).toBe('transit-home')
+    expect(phaseAt(new Date('2027-06-12T10:30:00-04:00')).key).toBe('post-trip')
   })
-  it('returns chiang-mai on May 21 only', () => {
-    expect(computePhase(new Date('2026-05-21'))).toBe('chiang-mai')
+  it('uses the booked home arrival when present', () => {
+    const b = [{ id: 'flight-icn-bos', arrives: '2027-06-12T12:00:00-04:00' }]
+    expect(phaseAt(new Date('2027-06-12T11:00:00-04:00'), b).key).toBe('transit-home')
   })
-  it('returns vipassana on May 22 (arrival day)', () => {
-    expect(computePhase(new Date('2026-05-22'))).toBe('vipassana')
+})
+describe('localDateAt', () => {
+  it('uses the phase time zone, not UTC or device', () => {
+    expect(localDateAt(new Date('2027-06-03T00:30:00+09:00'))).toBe('2027-06-03')
+    expect(localDateAt(new Date('2027-05-27T22:00:00-04:00'))).toBe('2027-05-27')
   })
-  it('returns vipassana on May 25', () => {
-    expect(computePhase(new Date('2026-05-25'))).toBe('vipassana')
+})
+describe('dayNumberAt', () => {
+  it('is null before and after the trip', () => {
+    expect(dayNumberAt(new Date('2027-01-15T12:00:00-05:00'))).toBeNull()
+    expect(dayNumberAt(new Date('2027-06-14T12:00:00-04:00'))).toBeNull()
   })
-  it('returns vipassana on May 31 (departure day)', () => {
-    expect(computePhase(new Date('2026-05-31'))).toBe('vipassana')
+  it('counts 1..17', () => {
+    expect(dayNumberAt(new Date('2027-05-27T18:00:00-04:00'))).toBe(1)
+    expect(dayNumberAt(new Date('2027-06-12T10:00:00+09:00'))).toBe(17)
   })
-  it('returns buffer on June 1', () => {
-    expect(computePhase(new Date('2026-06-01'))).toBe('buffer')
-  })
-  it('returns post-trip after June 2', () => {
-    expect(computePhase(new Date('2026-06-05'))).toBe('post-trip')
+})
+describe('useTripNow', () => {
+  it('moves to the next day without a reload', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2027-06-02T23:59:30+09:00'))
+    const { result } = renderHook(() => useTripNow())
+    expect(result.current.phase.key).toBe('tokyo')
+    act(() => vi.advanceTimersByTime(60_000))
+    expect(result.current.phase.key).toBe('hakone')
+    expect(result.current.date).toBe('2027-06-03')
+    vi.useRealTimers()
   })
 })

@@ -7,7 +7,6 @@ import PanelContent from './components/layout/PanelContent'
 import BottomNav from './components/BottomNav'
 import FloatingTodayCard from './components/FloatingTodayCard'
 import PinSheet from './components/PinSheet'
-import VipassanaMode from './features/vipassana/VipassanaMode'
 import BookingsDrawer from './features/bookings/BookingsDrawer'
 
 const MQ = typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)') : null
@@ -23,9 +22,6 @@ export default function App() {
     MQ.addEventListener('change', handler)
     return () => MQ.removeEventListener('change', handler)
   }, [])
-
-  const bypass = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('bypass')
-  const isVipassana = theme.phase === 'vipassana' && !bypass
 
   return (
     <div
@@ -70,8 +66,6 @@ export default function App() {
       {/* Bookings drawer (mounted globally — visibility is store-driven) */}
       <BookingsDrawer />
 
-      {/* Vipassana full-screen overlay */}
-      {isVipassana && <VipassanaMode />}
     </div>
   )
 }

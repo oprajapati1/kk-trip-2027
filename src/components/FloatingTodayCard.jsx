@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTheme } from '../theme/useTheme'
-import { useCurrentPhase } from '../hooks/useCurrentPhase'
+import { useTripNow } from '../hooks/useCurrentPhase'
 import { useCriticalRef } from '../hooks/useCriticalRef'
-import { PHASES, TRIP_START, VIPASSANA_START } from '../data/phases'
+import { TRIP } from '../data/trip'
 import { DAILY_LOCATIONS } from '../data/dailyLocations'
 import CurrencyWidget from './CurrencyWidget'
 
@@ -12,22 +12,16 @@ function copyToClipboard(text) {
 
 export default function FloatingTodayCard() {
   const theme = useTheme()
-  const phase = useCurrentPhase()
+  const { phase: phaseData, date: todayStr, dayNum } = useTripNow()
   const ref = useCriticalRef()
   const [expanded, setExpanded] = useState(false)
   const [copied, setCopied] = useState(false)
   const mono = { fontFamily: 'Courier New, monospace' }
 
-  const now = new Date()
-  const todayStr = now.toISOString().slice(0, 10)
-  const dayNum = Math.ceil((now - TRIP_START) / 86400000)
-  const isOnTrip = dayNum >= 1 && dayNum <= 21
+  const isOnTrip = dayNum !== null
   const todayData = DAILY_LOCATIONS.find(d => d.date === todayStr)
-  const phaseData = PHASES.find(p => p.themeKey === phase)
-  const isVipassana = phase === 'vipassana'
-  const vipassanaDay = isVipassana
-    ? Math.min(10, Math.max(1, Math.ceil((now - VIPASSANA_START) / 86400000)))
-    : null
+  const isVipassana = false
+  const vipassanaDay = null
 
   function handleCopy(e) {
     e.stopPropagation()
@@ -56,8 +50,8 @@ export default function FloatingTodayCard() {
             {isVipassana
               ? `Day ${vipassanaDay} of 10`
               : isOnTrip
-                ? `Day ${dayNum} of 21`
-                : 'SE Asia 2026'}
+                ? `Day ${dayNum} of ${TRIP.dayCount}`
+                : TRIP.name}
           </span>
           {phaseData && (
             <span style={{ fontSize: 12 }}>{phaseData.flag}</span>
