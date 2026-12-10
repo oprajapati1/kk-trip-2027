@@ -5,7 +5,7 @@
 
 export const BOOKING_TYPES = ['flight', 'hotel', 'activity', 'contact', 'transport', 'visa', 'insurance']
 
-import { tripLocalIso } from './trip'
+import { tripLocalIso } from './trip.js'
 
 // UTC offsets for the trip's airports on the trip dates (Boston is on EDT in May/June).
 const AIRPORT_OFFSET = { BOS: '-04:00', HND: '+09:00', NRT: '+09:00', KIX: '+09:00', ITM: '+09:00', CJU: '+09:00', GMP: '+09:00', ICN: '+09:00' }
