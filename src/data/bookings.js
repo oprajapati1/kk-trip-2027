@@ -5,6 +5,8 @@
 
 export const BOOKING_TYPES = ['flight', 'hotel', 'activity', 'contact', 'transport', 'visa', 'insurance']
 
+import { tripLocalIso } from './trip'
+
 // UTC offsets for the trip's airports on the trip dates (Boston is on EDT in May/June).
 const AIRPORT_OFFSET = { BOS: '-04:00', HND: '+09:00', NRT: '+09:00', KIX: '+09:00', ITM: '+09:00', CJU: '+09:00', GMP: '+09:00', ICN: '+09:00' }
 
@@ -144,3 +146,10 @@ export const BOOKING_SEED = [
     contextWindow: { start: '2027-05-27T08:00:00-04:00', end: '2027-05-27T23:59:00-04:00' },
   },
 ]
+
+// Surface-window input → stored value: an untouched value keeps its original offset; a typed
+// one is read in the city clock for its date.
+export function resolveWindowValue(typed, original) {
+  if (original && typed === isoToLocalInput(original)) return original
+  return tripLocalIso(typed)
+}

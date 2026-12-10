@@ -75,3 +75,13 @@ export function dayBounds(date, phaseKey) {
   const start = Date.parse(`${date}T00:00:00${off}`)
   return [start, start + 86400000 - 1]
 }
+
+// 'YYYY-MM-DDTHH:MM' typed for a trip date → ISO with that date's city offset
+// (Japan/Korea +09:00 May 29 – Jun 12 KST; Boston otherwise).
+export function tripLocalIso(localValue) {
+  if (!localValue) return ''
+  const date = localValue.slice(0, 10)
+  const phase = phaseAt(new Date(`${date}T12:00:00+09:00`))
+  const tz = phase.key === 'post-trip' || phase.key === 'pre-trip' || phase.key === 'transit-out' ? TRIP.homeTz : phase.tz
+  return `${localValue.slice(0, 16)}:00${offsetOn(date, tz)}`
+}

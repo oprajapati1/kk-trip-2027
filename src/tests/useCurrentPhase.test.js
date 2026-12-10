@@ -69,3 +69,13 @@ describe('dayBounds', () => {
     expect(dayBounds('2027-05-27', 'transit-out')[0]).toBe(Date.parse('2027-05-27T00:00:00-04:00'))
   })
 })
+
+import { tripLocalIso } from '../data/trip'
+describe('tripLocalIso', () => {
+  it('reads a typed time in the city clock for that date', () => {
+    expect(tripLocalIso('2027-06-05T00:00')).toBe('2027-06-05T00:00:00+09:00')
+    expect(tripLocalIso('2027-05-27T17:00')).toBe('2027-05-27T17:00:00-04:00')
+    expect(tripLocalIso('2027-06-14T09:00')).toBe('2027-06-14T09:00:00-04:00')
+    expect(tripLocalIso('')).toBe('')
+  })
+})

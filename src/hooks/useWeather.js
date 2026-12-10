@@ -3,6 +3,7 @@ import { isRainSoon } from './rain'
 
 const CACHE_PREFIX = 'kk-weather-cache'
 const CACHE_TTL_MS = 60 * 60 * 1000
+const CHECK_MS = 5 * 60 * 1000
 const API = 'https://api.openweathermap.org/data/2.5'
 
 function readCache(phaseKey) {
@@ -14,13 +15,21 @@ function readCache(phaseKey) {
   }
 }
 
-// phase: a PHASES entry from data/trip.js. Returns null when there is no city, no key, or a fetch fails.
+// phase: a PHASES entry from data/trip.js. Returns null when there is no city, no key, or nothing
+// fetched yet. Refetches once the 60-min cache expires while the app stays open.
 export function useWeather(phase) {
   const [state, setState] = useState({ key: null, data: null })
+  const [tick, setTick] = useState(0)
   const phaseKey = phase?.key
   const loc = phase?.weather
-
   const cached = loc ? readCache(phaseKey) : null
+
+  // Wake up every few minutes; the fetch effect below runs again only when the cache has expired.
+  useEffect(() => {
+    if (!loc) return
+    const id = setInterval(() => { if (!readCache(phaseKey)) setTick(t => t + 1) }, CHECK_MS)
+    return () => clearInterval(id)
+  }, [phaseKey, loc])
 
   useEffect(() => {
     const apiKey = import.meta.env.VITE_WEATHER_KEY
@@ -45,9 +54,9 @@ export function useWeather(phase) {
       })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [phaseKey, loc])
+  }, [phaseKey, loc, tick])
 
-  // Never show one city's weather under another phase.
   if (!loc) return null
-  return state.key === phaseKey ? state.data : cached
+  // Fresh cache first; otherwise the last fetched value for this city (kept while a refetch runs).
+  return cached || (state.key === phaseKey ? state.data : null)
 }

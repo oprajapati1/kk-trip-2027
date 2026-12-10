@@ -49,3 +49,14 @@ describe('flightSummary', () => {
     expect(flightSummary({ type: 'hotel' })).toBe('')
   })
 })
+
+import { resolveWindowValue } from '../data/bookings'
+describe('resolveWindowValue', () => {
+  it('keeps an untouched stored value exactly', () => {
+    expect(resolveWindowValue('2027-06-12T12:00', '2027-06-12T12:00:00-04:00')).toBe('2027-06-12T12:00:00-04:00')
+  })
+  it('reads an edited or new value in the city clock for that date', () => {
+    expect(resolveWindowValue('2027-06-05T09:00', '2027-06-05T10:00:00+09:00')).toBe('2027-06-05T09:00:00+09:00')
+    expect(resolveWindowValue('2027-06-05T09:00', undefined)).toBe('2027-06-05T09:00:00+09:00')
+  })
+})

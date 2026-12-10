@@ -129,3 +129,27 @@ describe('useAppStore — rain days', () => {
     expect(useAppStore.persist.getOptions().partialize({ rainDays: { '2027-06-04': true } }).rainDays).toEqual({ '2027-06-04': true })
   })
 })
+
+import { mergeBookings } from '../store/useAppStore'
+describe('mergeBookings', () => {
+  it('keeps deleted seed bookings deleted', () => {
+    const merged = mergeBookings(BOOKING_SEED.filter(b => b.id !== 'jeju-taxi-tour'), ['jeju-taxi-tour'])
+    expect(merged.map(b => b.id)).not.toContain('jeju-taxi-tour')
+  })
+  it('uses the current seed for bookings she never edited', () => {
+    const stale = BOOKING_SEED.map(b => b.id === 'hotel-osaka' ? { ...b, details: { notes: 'old' } } : b)
+    expect(mergeBookings(stale, []).find(b => b.id === 'hotel-osaka').details.notes).not.toBe('old')
+  })
+  it('keeps her edits', () => {
+    const edited = BOOKING_SEED.map(b => b.id === 'hotel-osaka' ? { ...b, reference: 'ABC', edited: true } : b)
+    expect(mergeBookings(edited, []).find(b => b.id === 'hotel-osaka').reference).toBe('ABC')
+  })
+  it('deleting a seed booking remembers it', () => {
+    useAppStore.setState({ bookings: [...BOOKING_SEED], deletedSeedIds: [] })
+    const { result } = renderHook(() => useAppStore())
+    act(() => result.current.deleteBooking('esim'))
+    expect(result.current.deletedSeedIds).toContain('esim')
+    act(() => result.current.updateBooking('hotel-osaka', { reference: 'X' }))
+    expect(result.current.bookings.find(b => b.id === 'hotel-osaka').edited).toBe(true)
+  })
+})

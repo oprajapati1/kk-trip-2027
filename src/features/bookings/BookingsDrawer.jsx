@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { localDateAt } from '../../data/trip'
 import { useTheme } from '../../theme/useTheme'
 import { useAppStore } from '../../store/useAppStore'
-import { BOOKING_TYPES, airportIso, isoToLocalInput, flightSummary } from '../../data/bookings'
+import { BOOKING_TYPES, airportIso, isoToLocalInput, flightSummary, resolveWindowValue } from '../../data/bookings'
 
 const TYPE_ICON = { flight: '✈', hotel: '🛏', activity: '◎', contact: '☎', transport: '→', visa: '📘', insurance: '🛡' }
 const STATUS_COLOR = { confirmed: '#22C55E', pending: '#E8A838', tbd: '#94A3B8' }
@@ -35,8 +35,8 @@ function BookingForm({ initial, onSubmit, onCancel, theme }) {
   const [address, setAddress] = useState(initial?.details?.address || '')
   const [notes, setNotes] = useState(initial?.details?.notes || '')
   const [status, setStatus] = useState(initial?.status || 'tbd')
-  const [windowStart, setWindowStart] = useState(initial?.contextWindow?.start || '')
-  const [windowEnd, setWindowEnd] = useState(initial?.contextWindow?.end || '')
+  const [windowStart, setWindowStart] = useState(isoToLocalInput(initial?.contextWindow?.start))
+  const [windowEnd, setWindowEnd] = useState(isoToLocalInput(initial?.contextWindow?.end))
   const [from, setFrom] = useState(initial?.from || '')
   const [to, setTo] = useState(initial?.to || '')
   const [departs, setDeparts] = useState(isoToLocalInput(initial?.departs))
@@ -76,8 +76,8 @@ function BookingForm({ initial, onSubmit, onCancel, theme }) {
         departs: airportIso(departs, from), arrives: airportIso(arrives, to),
       } : {}),
       contextWindow: {
-        start: windowStart || (typeof date === 'string' ? `${date}T00:00` : date?.start ? `${date.start}T00:00` : `${localDateAt(new Date())}T00:00`),
-        end: windowEnd || (typeof date === 'string' ? `${date}T23:59` : date?.end ? `${date.end}T23:59` : `${localDateAt(new Date())}T23:59`),
+        start: resolveWindowValue(windowStart || (typeof date === 'string' ? `${date}T00:00` : date?.start ? `${date.start}T00:00` : `${localDateAt(new Date())}T00:00`), initial?.contextWindow?.start),
+        end: resolveWindowValue(windowEnd || (typeof date === 'string' ? `${date}T23:59` : date?.end ? `${date.end}T23:59` : `${localDateAt(new Date())}T23:59`), initial?.contextWindow?.end),
       },
     })
   }

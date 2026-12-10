@@ -48,11 +48,16 @@ function seedTodos() {
 }
 
 // Merge seed bookings with persisted user edits/additions (user wins by id).
-function mergeBookings(persisted) {
-  const persistedArr = Array.isArray(persisted) ? persisted : []
+// Merge seed bookings with persisted ones: her edited seeds win by id, unedited seeds always come
+// from the current BOOKING_SEED (so seed fixes reach her), deleted seeds stay deleted, and her own
+// bookings are appended.
+export function mergeBookings(persisted, deletedSeedIds = []) {
+  const persistedArr = Array.isArray(persisted) ? persisted.filter(Boolean) : []
+  const deleted = new Set(Array.isArray(deletedSeedIds) ? deletedSeedIds : [])
   const persistedById = new Map(persistedArr.map(b => [b.id, b]))
-  const merged = BOOKING_SEED.map(b => persistedById.get(b.id) || b)
-  // Append user-added bookings (ids not in seed).
+  const merged = BOOKING_SEED
+    .filter(b => !deleted.has(b.id))
+    .map(b => { const p = persistedById.get(b.id); return p && p.edited ? p : b })
   const seedIds = new Set(BOOKING_SEED.map(b => b.id))
   for (const b of persistedArr) {
     if (!seedIds.has(b.id)) merged.push(b)
@@ -69,6 +74,7 @@ export const useAppStore = create(
       budget: [],
       journal: [],
       bookings: mergeBookings([]),
+      deletedSeedIds: [],
       rainDays: {},
 
       // Rain plan: manual "It's raining" switch per trip date
@@ -133,11 +139,16 @@ export const useAppStore = create(
 
       updateBooking: (id, patch) =>
         set((s) => ({
-          bookings: s.bookings.map(b => (b.id === id ? { ...b, ...patch, details: { ...b.details, ...(patch.details || {}) } } : b)),
+          bookings: s.bookings.map(b => (b.id === id ? { ...b, ...patch, edited: true, details: { ...b.details, ...(patch.details || {}) } } : b)),
         })),
 
       deleteBooking: (id) =>
-        set((s) => ({ bookings: s.bookings.filter(b => b.id !== id) })),
+        set((s) => ({
+          bookings: s.bookings.filter(b => b.id !== id),
+          deletedSeedIds: BOOKING_SEED.some(b => b.id === id)
+            ? [...new Set([...(s.deletedSeedIds || []), id])]
+            : (s.deletedSeedIds || []),
+        })),
 
       // Packing (legacy, keep) ───────────────────────
       togglePack: (id) =>
@@ -184,13 +195,15 @@ export const useAppStore = create(
         journal: s.journal,
         bookings: s.bookings,
         rainDays: s.rainDays,
+        deletedSeedIds: s.deletedSeedIds,
       }),
       onRehydrateStorage: () => (state) => {
         if (!state) return
         if (!Array.isArray(state.todos)) {
           state.todos = seedTodos()
         }
-        state.bookings = mergeBookings(state.bookings)
+        if (!Array.isArray(state.deletedSeedIds)) state.deletedSeedIds = []
+        state.bookings = mergeBookings(state.bookings, state.deletedSeedIds)
         if (!state.rainDays || typeof state.rainDays !== 'object') state.rainDays = {}
       },
     }
