@@ -1,0 +1,51 @@
+export const FLIGHTS = [
+  {
+    id: 'f1', status: 'confirmed',
+    route: 'ORD → FRA', from: 'Chicago', to: 'Frankfurt',
+    airline: 'Aer Lingus', ref: 'Corporate (Ellen)',
+    departure: new Date('2026-05-10T15:45:00-05:00'),
+    arrival: new Date('2026-05-11T08:30:00+02:00'),
+  },
+  {
+    id: 'f2', status: 'confirmed',
+    route: 'FRA → AUH → BKK', from: 'Frankfurt', to: 'Bangkok',
+    airline: 'Etihad', ref: '7CUC95',
+    departure: new Date('2026-05-13T19:00:00+02:00'),
+    arrival: new Date('2026-05-14T19:00:00+07:00'),
+  },
+  {
+    id: 'f3', status: 'todo',
+    route: 'BKK → Surat Thani', from: 'Bangkok', to: 'Surat Thani',
+    airline: 'AirAsia', ref: 'Book late April',
+    departure: new Date('2026-05-15T07:00:00+07:00'),
+    arrival: new Date('2026-05-15T08:15:00+07:00'),
+  },
+  {
+    id: 'f4', status: 'todo',
+    route: 'Samui → BKK → JOG', from: 'Koh Samui', to: 'Yogyakarta',
+    airline: 'Scoot/AirAsia', ref: 'Book late April',
+    departure: new Date('2026-05-20T12:00:00+07:00'),
+    arrival: new Date('2026-05-21T14:00:00+07:00'),
+  },
+  {
+    id: 'f5', status: 'todo',
+    route: 'JOG → BKK → CNX', from: 'Yogyakarta', to: 'Chiang Mai',
+    airline: 'Scoot/AirAsia', ref: 'Book late April',
+    departure: new Date('2026-05-22T09:00:00+07:00'),
+    arrival: new Date('2026-05-22T18:00:00+07:00'),
+  },
+  {
+    id: 'f6', status: 'todo',
+    route: 'CNX → BKK', from: 'Chiang Mai', to: 'Bangkok',
+    airline: 'AirAsia', ref: 'Book late April',
+    departure: new Date('2026-05-31T18:00:00+07:00'),
+    arrival: new Date('2026-05-31T19:15:00+07:00'),
+  },
+  {
+    id: 'f7', status: 'confirmed',
+    route: 'BKK → AUH → BOS', from: 'Bangkok', to: 'Boston',
+    airline: 'Etihad', ref: 'Corporate (Ellen)',
+    departure: new Date('2026-06-02T21:00:00+07:00'),
+    arrival: new Date('2026-06-03T14:40:00-05:00'),
+  },
+]

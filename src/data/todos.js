@@ -1,0 +1,17 @@
+export const TODOS = [
+  { id: 't1', text: 'Send Ellen passport info (DOB, phone, passport #, TSA)', category: 'This Week', urgent: true },
+  { id: 't2', text: 'Check passport expiration (must be valid thru Dec 2026)', category: 'This Week', urgent: true },
+  { id: 't3', text: 'Book Nuremberg → Frankfurt Airport train for May 13 (bahn.de, ~5 PM departure)', category: 'This Week', urgent: false },
+  { id: 't4', text: 'Notify bank/credit cards about travel: Germany, Thailand, Indonesia', category: 'This Week', urgent: false },
+  { id: 't5', text: 'Schedule vaccinations: Hep A + Typhoid (need 2 weeks to take effect)', category: 'Next 2 Weeks', urgent: true },
+  { id: 't6', text: 'Get Wise card (wise.com) — no FX fees, takes ~1 week for physical card', category: 'Next 2 Weeks', urgent: false },
+  { id: 't7', text: 'Unlock phone for local SIM cards (call carrier)', category: 'Next 2 Weeks', urgent: false },
+  { id: 't8', text: 'Book internal flights: BKK→Surat Thani, Samui→BKK→JOG, JOG→BKK→CNX', category: 'Late April', urgent: false },
+  { id: 't9', text: 'Book first-night hostels: Koh Tao (Sairee Beach), Yogyakarta (Prawirotaman)', category: 'Late April', urgent: false },
+  { id: 't10', text: 'Travel insurance: safetywing.com, start date May 10, ~$45/mo', category: 'Early May', urgent: false },
+  { id: 't11', text: 'Download offline Google Maps: Bangkok, Koh Tao, Koh Phangan, Yogyakarta, Chiang Mai', category: 'Early May', urgent: false },
+  { id: 't12', text: 'Download apps: Grab, 12go.asia, Google Translate (Thai + Indonesian offline), XE Currency', category: 'Early May', urgent: false },
+  { id: 't13', text: 'Photocopy passport — email yourself a scan, carry paper copy separate from original', category: 'Early May', urgent: false },
+  { id: 't14', text: 'Get $100–150 USD cash in crisp bills', category: 'Early May', urgent: false },
+  { id: 't15', text: 'Save Vipassana taxi: WhatsApp +66 897010291 (Chiang Mai → Wat Chom Tong)', category: 'Early May', urgent: false },
+]

@@ -1,0 +1,110 @@
+import { describe, it, expect, beforeEach } from 'vitest'
+import { act, renderHook } from '@testing-library/react'
+import { useAppStore } from '../store/useAppStore'
+import { BOOKING_SEED } from '../data/bookings'
+
+beforeEach(() => {
+  useAppStore.setState({
+    todos: [
+      { id: 'a', text: 'first',  category: 'admin', urgent: false, dueDate: null, completed: false, sort: 0, createdAt: '' },
+      { id: 'b', text: 'second', category: 'gear',  urgent: true,  dueDate: null, completed: false, sort: 1, createdAt: '' },
+    ],
+    packing: {},
+    budget: [],
+    journal: [],
+    bookings: [...BOOKING_SEED],
+  })
+})
+
+describe('useAppStore — todos CRUD', () => {
+  it('toggles a todo', () => {
+    const { result } = renderHook(() => useAppStore())
+    act(() => result.current.toggleTodo('a'))
+    expect(result.current.todos.find(t => t.id === 'a').completed).toBe(true)
+    act(() => result.current.toggleTodo('a'))
+    expect(result.current.todos.find(t => t.id === 'a').completed).toBe(false)
+  })
+
+  it('adds a todo at the top', () => {
+    const { result } = renderHook(() => useAppStore())
+    act(() => result.current.addTodo({ text: 'fresh', category: 'visa', urgent: true }))
+    expect(result.current.todos[0].text).toBe('fresh')
+    expect(result.current.todos[0].urgent).toBe(true)
+    expect(result.current.todos.length).toBe(3)
+  })
+
+  it('updates a todo', () => {
+    const { result } = renderHook(() => useAppStore())
+    act(() => result.current.updateTodo('b', { text: 'edited' }))
+    expect(result.current.todos.find(t => t.id === 'b').text).toBe('edited')
+  })
+
+  it('deletes a todo', () => {
+    const { result } = renderHook(() => useAppStore())
+    act(() => result.current.deleteTodo('a'))
+    expect(result.current.todos.length).toBe(1)
+    expect(result.current.todos[0].id).toBe('b')
+  })
+
+  it('reorders todos', () => {
+    const { result } = renderHook(() => useAppStore())
+    act(() => result.current.reorderTodos(['b', 'a']))
+    const sorted = [...result.current.todos].sort((x, y) => x.sort - y.sort)
+    expect(sorted[0].id).toBe('b')
+    expect(sorted[1].id).toBe('a')
+  })
+})
+
+describe('useAppStore — bookings CRUD', () => {
+  it('adds a booking at the top with generated id', () => {
+    const { result } = renderHook(() => useAppStore())
+    const before = result.current.bookings.length
+    act(() => result.current.addBooking({
+      type: 'flight', title: 'Test flight', date: '2026-05-15',
+      contextWindow: { start: '2026-05-15T00:00', end: '2026-05-15T23:59' },
+    }))
+    expect(result.current.bookings.length).toBe(before + 1)
+    expect(result.current.bookings[0].title).toBe('Test flight')
+    expect(typeof result.current.bookings[0].id).toBe('string')
+  })
+
+  it('updates a booking via shallow + details merge', () => {
+    const { result } = renderHook(() => useAppStore())
+    const id = BOOKING_SEED[0].id
+    act(() => result.current.updateBooking(id, { reference: 'NEW-REF', details: { notes: 'updated' } }))
+    const updated = result.current.bookings.find(b => b.id === id)
+    expect(updated.reference).toBe('NEW-REF')
+    expect(updated.details.notes).toBe('updated')
+    // Existing details preserved
+    expect(updated.details.airline).toBe(BOOKING_SEED[0].details.airline)
+  })
+
+  it('deletes a booking', () => {
+    const { result } = renderHook(() => useAppStore())
+    const id = BOOKING_SEED[0].id
+    act(() => result.current.deleteBooking(id))
+    expect(result.current.bookings.find(b => b.id === id)).toBeUndefined()
+  })
+})
+
+describe('useAppStore — other CRUD', () => {
+  it('toggles a packing item', () => {
+    const { result } = renderHook(() => useAppStore())
+    act(() => result.current.togglePack('p1'))
+    expect(result.current.packing['p1']).toBe(true)
+  })
+
+  it('adds a budget entry', () => {
+    const { result } = renderHook(() => useAppStore())
+    act(() => result.current.addSpend({ amount: 5.50, category: 'Food', note: 'Pad thai', currency: 'THB' }))
+    expect(result.current.budget).toHaveLength(1)
+    expect(result.current.budget[0].amount).toBe(5.50)
+  })
+
+  it('adds a journal entry', () => {
+    const { result } = renderHook(() => useAppStore())
+    act(() => result.current.addJournal({ emoji: '🌊', text: 'Crystal water.' }))
+    expect(result.current.journal).toHaveLength(1)
+    expect(result.current.journal[0].emoji).toBe('🌊')
+  })
+})
