@@ -57,7 +57,7 @@ export default function MapPane({ onPinTap }) {
     return () => { clearMarkers(); map.current?.remove(); map.current = null }
   }, [token])
 
-  // Sync map style on phase change
+  // Switch the map between light and dark with the app
   useEffect(() => {
     if (!map.current || theme.mapStyle === currentStyle.current) return
     currentStyle.current = theme.mapStyle
@@ -82,20 +82,31 @@ export default function MapPane({ onPinTap }) {
       // Outer element: Mapbox owns its `transform` for translate(x, y) positioning.
       // Inner element: we own its transform for visual hover/click scaling. NEVER touch outer.style.transform.
       const el = document.createElement('div')
-      el.style.cssText = 'width:14px;height:14px;cursor:pointer;'
+      el.style.cssText = 'width:22px;height:22px;cursor:pointer;'
 
-      const inner = document.createElement('div')
       const t = themeRef.current
+      const tone = t.typeColor(pin.type)
+      const inner = document.createElement('div')
       inner.style.cssText = [
-        'width:14px', 'height:14px', 'border-radius:50%',
-        `background:${t.primary}`,
-        'border:2px solid rgba(255,255,255,0.85)',
-        `box-shadow:0 0 10px ${t.primary}66`,
+        'width:22px', 'height:22px', 'border-radius:50%',
+        `background:${tone.bg}`, `border:3px solid ${tone.fg}`,
+        `box-shadow:0 1px 4px ${t.scrim}`,
         'transform-origin:center center',
         'pointer-events:none',                                                // outer captures the click
         'transition:transform 0.2s cubic-bezier(0.34,1.56,0.64,1)',
-      ].filter(Boolean).join(';')
+      ].join(';')
       el.appendChild(inner)
+
+      // Name under the pin so she can tell stops apart without tapping.
+      const label = document.createElement('div')
+      label.textContent = pin.name
+      label.style.cssText = [
+        'position:absolute', 'top:25px', 'left:50%', 'transform:translateX(-50%)',
+        'white-space:nowrap', 'font:600 12px Nunito, system-ui, sans-serif',
+        `color:${t.text}`, `background:${t.card}`, 'padding:1px 7px', 'border-radius:99px',
+        `border:1px solid ${t.border}`, 'pointer-events:none',
+      ].join(';')
+      el.appendChild(label)
 
       el.addEventListener('mouseenter', () => { inner.style.transform = 'scale(1.6)' })
       el.addEventListener('mouseleave', () => { inner.style.transform = 'scale(1)' })
@@ -111,20 +122,20 @@ export default function MapPane({ onPinTap }) {
           duration: 700,
           essential: true,
         })
-        onPinTap(pin)
+        onPinTap({ ...pin, phase: day.phase })
       })
 
       markers.current.push(
         new mapboxgl.Marker({ element: el, anchor: 'center' }).setLngLat(pin.coords).addTo(map.current)
       )
     })
-  }, [selectedDay, theme.primary, theme.phase])
+  }, [selectedDay, theme.mode, theme.phase])
 
   if (!token) {
     return (
       <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: theme.background, flexDirection: 'column', gap: 8 }}>
-        <div style={{ fontFamily: 'Courier New, monospace', fontSize: 10, color: theme.muted, letterSpacing: 2 }}>MAP UNAVAILABLE</div>
-        <div style={{ fontSize: 12, color: theme.muted }}>Set VITE_MAPBOX_TOKEN to enable</div>
+        <div style={{ fontSize: 15, fontWeight: 700, color: theme.text }}>The map isn't set up yet</div>
+        <div style={{ fontSize: 13, color: theme.muted }}>Add VITE_MAPBOX_TOKEN to turn it on</div>
       </div>
     )
   }
