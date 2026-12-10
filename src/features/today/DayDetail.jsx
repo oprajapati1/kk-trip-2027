@@ -3,7 +3,8 @@ import { useTheme } from '../../theme/useTheme'
 import { useAppStore } from '../../store/useAppStore'
 import { DAILY_LOCATIONS } from '../../data/dailyLocations'
 import { PHASE_TOKENS } from '../../theme/tokens'
-import { PHASES } from '../../data/trip'
+import { PHASES, localDateAt } from '../../data/trip'
+import RainPlanCard from './RainPlanCard'
 
 const TYPE_ICON = {
   arrival: '✈', accommodation: '⌂', activity: '◎', food: '◆',
@@ -83,7 +84,7 @@ export default function DayDetail({ date }) {
   }
 
   const phaseColor = PHASE_TOKENS[day.phase]?.primary || theme.primary
-  const todayStr = new Date().toISOString().slice(0, 10)
+  const todayStr = localDateAt(new Date(), bookings)
   const isToday = date === todayStr
 
   const dateObj = new Date(date + 'T12:00:00')
@@ -133,6 +134,8 @@ export default function DayDetail({ date }) {
           {dayBookings.map(b => <BookingMini key={b.id} booking={b} theme={theme} />)}
         </div>
       )}
+
+      <RainPlanCard day={day} rainSoon={false} />
 
       {/* Time-of-day blocks */}
       {day.blocks && (

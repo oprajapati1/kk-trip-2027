@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { BOOKING_SEED } from '../data/bookings'
+import { localDateAt } from '../data/trip'
 
 // Default todos seeded on first run. Open items only — completed/booked items removed
 // as state advances. After first run the array is fully user-owned via CRUD actions.
@@ -46,6 +47,16 @@ export const useAppStore = create(
       budget: [],
       journal: [],
       bookings: mergeBookings([]),
+      rainDays: {},
+
+      // Rain plan: manual "It's raining" switch per trip date
+      toggleRainDay: (date) =>
+        set((s) => {
+          const next = { ...(s.rainDays || {}) }
+          if (next[date]) delete next[date]
+          else next[date] = true
+          return { rainDays: next }
+        }),
 
       // Todos ────────────────────────────────────────
       addTodo: ({ text, category, urgent, dueDate } = {}) =>
@@ -115,7 +126,7 @@ export const useAppStore = create(
         set((s) => ({
           budget: [...s.budget, {
             id: crypto.randomUUID(),
-            date: new Date().toISOString().slice(0, 10),
+            date: localDateAt(new Date(), s.bookings),
             amount, category, note: note || '', currency: currency || 'USD',
           }],
         })),
@@ -125,7 +136,7 @@ export const useAppStore = create(
         set((s) => ({
           journal: [...s.journal, {
             id: crypto.randomUUID(),
-            date: new Date().toISOString().slice(0, 10),
+            date: localDateAt(new Date(), s.bookings),
             emoji: emoji || '', text,
           }],
         })),
@@ -150,6 +161,7 @@ export const useAppStore = create(
         budget: s.budget,
         journal: s.journal,
         bookings: s.bookings,
+        rainDays: s.rainDays,
       }),
       onRehydrateStorage: () => (state) => {
         if (!state) return
@@ -157,6 +169,7 @@ export const useAppStore = create(
           state.todos = seedTodos()
         }
         state.bookings = mergeBookings(state.bookings)
+        if (!state.rainDays || typeof state.rainDays !== 'object') state.rainDays = {}
       },
     }
   )

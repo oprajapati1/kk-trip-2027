@@ -5,6 +5,7 @@ import { DAILY_LOCATIONS } from '../../data/dailyLocations'
 import { useAppStore } from '../../store/useAppStore'
 import { TRIP } from '../../data/trip'
 import { useTripNow } from '../../hooks/useCurrentPhase'
+import RainPlanCard from './RainPlanCard'
 
 const DEPARTURE = new Date(TRIP.departure)
 import CurrencyWidget from '../../components/CurrencyWidget'
@@ -200,7 +201,7 @@ export default function Today() {
             {todayData.label}
           </div>
           <div style={{ ...mono, fontSize: 9, color: theme.muted, letterSpacing: 1 }}>
-            DAY {todayData.dayNum} OF 21 · {now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase()}
+            DAY {dayNum} OF {TRIP.dayCount} · {new Date(todayStr + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase()}
           </div>
         </Section>
       )}
@@ -215,6 +216,8 @@ export default function Today() {
       )}
 
       {/* Today's plan ──────────────────────────────── */}
+      {isOnTrip && todayData && <RainPlanCard day={todayData} rainSoon={!!weather?.rainSoon} />}
+
       {isOnTrip && todayData?.blocks && (
         <Section label="PLAN">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

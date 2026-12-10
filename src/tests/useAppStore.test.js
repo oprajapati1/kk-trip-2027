@@ -115,3 +115,17 @@ describe('useAppStore — persistence', () => {
     expect(useAppStore.persist.getOptions().version).toBe(1)
   })
 })
+
+describe('useAppStore — rain days', () => {
+  it('toggles a rain day', () => {
+    useAppStore.setState({ rainDays: {} })
+    const { result } = renderHook(() => useAppStore())
+    act(() => result.current.toggleRainDay('2027-06-04'))
+    expect(result.current.rainDays['2027-06-04']).toBe(true)
+    act(() => result.current.toggleRainDay('2027-06-04'))
+    expect(result.current.rainDays['2027-06-04']).toBeUndefined()
+  })
+  it('persists rain days', () => {
+    expect(useAppStore.persist.getOptions().partialize({ rainDays: { '2027-06-04': true } }).rainDays).toEqual({ '2027-06-04': true })
+  })
+})

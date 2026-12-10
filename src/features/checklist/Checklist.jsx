@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import { localDateAt } from '../../data/trip'
 import { useTheme } from '../../theme/useTheme'
 import { useAppStore } from '../../store/useAppStore'
 import { PACKING } from '../../data/packing'
@@ -163,7 +164,7 @@ const BUCKET_ORDER = ['OVERDUE', 'TODAY', 'TOMORROW', 'THIS WEEK', 'NEXT WEEK', 
 
 function bucketFor(todo, now) {
   if (!todo.dueDate) return 'WHENEVER'
-  const today = new Date(now.toISOString().slice(0, 10) + 'T00:00')
+  const today = new Date(localDateAt(now) + 'T00:00')
   const due = new Date(todo.dueDate + 'T00:00')
   const diffDays = Math.round((due - today) / 86400000)
   if (diffDays < 0) return 'OVERDUE'

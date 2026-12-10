@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { localDateAt } from '../../data/trip'
 import { useTheme } from '../../theme/useTheme'
 import { useAppStore } from '../../store/useAppStore'
 import { BOOKING_TYPES } from '../../data/bookings'
@@ -67,8 +68,8 @@ function BookingForm({ initial, onSubmit, onCancel, theme }) {
       },
       status,
       contextWindow: {
-        start: windowStart || (typeof date === 'string' ? `${date}T00:00` : date?.start ? `${date.start}T00:00` : new Date().toISOString().slice(0, 16)),
-        end: windowEnd || (typeof date === 'string' ? `${date}T23:59` : date?.end ? `${date.end}T23:59` : new Date().toISOString().slice(0, 16)),
+        start: windowStart || (typeof date === 'string' ? `${date}T00:00` : date?.start ? `${date.start}T00:00` : `${localDateAt(new Date())}T00:00`),
+        end: windowEnd || (typeof date === 'string' ? `${date}T23:59` : date?.end ? `${date.end}T23:59` : `${localDateAt(new Date())}T23:59`),
       },
     })
   }
