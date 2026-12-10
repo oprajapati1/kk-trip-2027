@@ -1,17 +1,28 @@
-export function getCriticalRef(dateStr) {
-  const d = dateStr || new Date().toISOString().slice(0, 10)
-  if (d < '2026-05-10') return { label: 'Hotel', value: 'BB26040820581707' }
-  if (d === '2026-05-10') return { label: 'Flight', value: 'Aer Lingus · Corporate (Ellen)' }
-  if (d <= '2026-05-12') return { label: 'Hotel', value: 'BB26040820581707' }
-  if (d === '2026-05-13') return { label: 'Etihad', value: '7CUC95' }
-  if (d <= '2026-05-15') return { label: 'Hostel', value: 'Lub d · Khao San Road' }
-  if (d <= '2026-05-20') return { label: 'Ferry', value: '12go.asia · book on arrival' }
-  if (d === '2026-05-21') return { label: 'Flights', value: 'Scoot/AirAsia · Book late April' }
-  if (d <= '2026-05-23') return { label: 'Vipassana taxi', value: '+66 897010291' }
-  if (d <= '2026-05-31') return { label: 'Retreat', value: '+66 933 181662' }
-  return { label: 'Etihad return', value: 'Corporate (Ellen)' }
+import { useAppStore } from '../store/useAppStore'
+import { useTripNow } from './useCurrentPhase'
+
+const hasRef = b => b && typeof b.reference === 'string' && b.reference.trim() !== ''
+
+// The one reference KK most likely needs right now: an active booking's, else tonight's hotel's.
+export function getCriticalRef(bookings, now, today) {
+  const list = Array.isArray(bookings) ? bookings.filter(hasRef) : []
+  const t = now.getTime()
+  let best = null
+  let bestStart = -Infinity
+  for (const b of list) {
+    const s = Date.parse(b.contextWindow?.start)
+    const e = Date.parse(b.contextWindow?.end)
+    if (Number.isNaN(s) || Number.isNaN(e)) continue
+    if (s <= t && t <= e && s > bestStart) { best = b; bestStart = s }
+  }
+  if (!best) {
+    best = list.find(b => b.type === 'hotel' && b.date?.start && b.date?.end && b.date.start <= today && today < b.date.end) || null
+  }
+  return best ? { label: best.title || 'Ref', value: best.reference.trim() } : null
 }
 
 export function useCriticalRef() {
-  return getCriticalRef(new Date().toISOString().slice(0, 10))
+  const bookings = useAppStore(s => s.bookings)
+  const { now, date } = useTripNow()
+  return getCriticalRef(bookings, now, date)
 }

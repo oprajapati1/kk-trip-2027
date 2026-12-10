@@ -53,7 +53,7 @@ export default function FloatingTodayCard() {
         </div>
 
           {/* Critical ref with copy */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 5 }} onClick={handleCopy}>
+          {ref && <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 5 }} onClick={handleCopy}>
             <span style={{ ...mono, fontSize: 8, color: theme.muted, letterSpacing: 1, flexShrink: 0 }}>{ref.label}:</span>
             <span style={{
               ...mono, fontSize: 8, color: copied ? theme.primary : theme.text,
@@ -61,7 +61,7 @@ export default function FloatingTodayCard() {
               border: `1px solid ${theme.border}`, cursor: 'copy',
               maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
             }}>{copied ? '✓ copied' : ref.value}</span>
-          </div>
+          </div>}
 
         {/* Expanded: first pin + currency */}
         {expanded && (

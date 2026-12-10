@@ -1,21 +1,16 @@
 import { describe, it, expect } from 'vitest'
 import { getCriticalRef } from '../hooks/useCriticalRef'
 
+const now = new Date('2027-06-03T10:00:00+09:00')
+const hotel = { id: 'h', type: 'hotel', title: 'Hakone ryokan', reference: 'R1', date: { start: '2027-06-03', end: '2027-06-04' }, contextWindow: { start: '2027-06-03T12:00:00+09:00', end: '2027-06-04T11:00:00+09:00' } }
+const train = { id: 't', type: 'transport', title: 'Romancecar', reference: 'RC9', contextWindow: { start: '2027-06-03T08:00:00+09:00', end: '2027-06-03T12:00:00+09:00' } }
+
 describe('getCriticalRef', () => {
-  it('returns hotel ref before departure', () => {
-    expect(getCriticalRef('2026-05-01').value).toBe('BB26040820581707')
-  })
-  it('returns Etihad ref on flight to Bangkok day', () => {
-    expect(getCriticalRef('2026-05-13').label).toBe('Etihad')
-    expect(getCriticalRef('2026-05-13').value).toBe('7CUC95')
-  })
-  it('returns taxi WhatsApp during Chiang Mai entry day', () => {
-    expect(getCriticalRef('2026-05-23').value).toBe('+66 897010291')
-  })
-  it('returns retreat phone during Vipassana', () => {
-    expect(getCriticalRef('2026-05-26').value).toBe('+66 933 181662')
-  })
-  it('returns Etihad for return flight day', () => {
-    expect(getCriticalRef('2026-06-02').label).toBe('Etihad return')
+  it('prefers the booking active now', () => expect(getCriticalRef([hotel, train], now, '2027-06-03')).toEqual({ label: 'Romancecar', value: 'RC9' }))
+  it('falls back to tonight’s hotel', () => expect(getCriticalRef([hotel], now, '2027-06-03')).toEqual({ label: 'Hakone ryokan', value: 'R1' }))
+  it('skips bookings without a reference', () => expect(getCriticalRef([{ ...train, reference: '' }, { ...hotel, reference: null }], now, '2027-06-03')).toBeNull())
+  it('handles no bookings', () => expect(getCriticalRef([], now, '2027-06-03')).toBeNull())
+  it('survives bookings with missing or bad fields', () => {
+    expect(getCriticalRef([{ id: 'x', reference: 'Z' }, { id: 'y', reference: 'Q', contextWindow: { start: 'nope', end: '' } }, null], now, '2027-06-03')).toBeNull()
   })
 })
