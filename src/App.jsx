@@ -23,13 +23,22 @@ export default function App() {
     return () => MQ.removeEventListener('change', handler)
   }, [])
 
+  // Keep the page behind the app (overscroll, phone status bar) in the same light/dark colours.
+  useEffect(() => {
+    const root = document.documentElement
+    root.style.setProperty('--app-bg', theme.background)
+    root.style.setProperty('--app-text', theme.text)
+    root.style.colorScheme = theme.mode
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.background)
+  }, [theme.background, theme.text, theme.mode])
+
   return (
     <div
       className={theme.animations ? '' : 'no-animations'}
       style={{
         width: '100dvw', height: '100dvh', overflow: 'hidden',
         background: theme.background, color: theme.text,
-        fontFamily: "'Geist', system-ui, sans-serif",
+        fontFamily: "'Nunito', system-ui, sans-serif",
         display: isDesktop ? 'flex' : 'block',
         position: 'relative',
       }}

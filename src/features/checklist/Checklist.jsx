@@ -14,7 +14,6 @@ function TodoForm({ initial, onSubmit, onCancel, theme }) {
   const [category, setCategory] = useState(initial?.category || 'other')
   const [urgent, setUrgent] = useState(!!initial?.urgent)
   const [dueDate, setDueDate] = useState(initial?.dueDate || '')
-  const mono = { fontFamily: 'Courier New, monospace' }
 
   function submit(e) {
     e.preventDefault()
@@ -23,9 +22,9 @@ function TodoForm({ initial, onSubmit, onCancel, theme }) {
   }
 
   const inputStyle = {
-    background: 'rgba(0,0,0,0.25)', color: theme.text,
+    background: theme.card, color: theme.text,
     border: `1px solid ${theme.border}`, borderRadius: 6,
-    padding: '6px 8px', fontSize: 12, outline: 'none',
+    padding: '6px 8px', fontSize: 16, outline: 'none',
     fontFamily: 'inherit',
   }
 
@@ -47,7 +46,7 @@ function TodoForm({ initial, onSubmit, onCancel, theme }) {
         <select
           value={category}
           onChange={e => setCategory(e.target.value)}
-          style={{ ...inputStyle, ...mono, fontSize: 10, flex: '0 0 auto' }}
+          style={{ ...inputStyle, fontSize: 12, flex: '0 0 auto' }}
         >
           {CATEGORIES.map(c => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
         </select>
@@ -55,35 +54,34 @@ function TodoForm({ initial, onSubmit, onCancel, theme }) {
           type="date"
           value={dueDate}
           onChange={e => setDueDate(e.target.value)}
-          style={{ ...inputStyle, ...mono, fontSize: 10, flex: '0 0 auto' }}
+          style={{ ...inputStyle, fontSize: 12, flex: '0 0 auto' }}
         />
         <label style={{
           display: 'flex', alignItems: 'center', gap: 5,
-          ...mono, fontSize: 10, color: urgent ? theme.primary : theme.muted,
+          fontSize: 12, color: urgent ? theme.primary : theme.muted,
           background: urgent ? theme.primary + '15' : 'transparent',
           border: `1px solid ${urgent ? theme.primary + '55' : theme.border}`,
-          borderRadius: 6, padding: '4px 8px', cursor: 'pointer', letterSpacing: 1,
+          borderRadius: 6, padding: '4px 8px', cursor: 'pointer',
         }}>
           <input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} style={{ display: 'none' }} />
-          {urgent ? '★ URGENT' : '☆ urgent'}
+          {urgent ? '★ Important' : '☆ Mark important'}
         </label>
       </div>
       <div style={{ display: 'flex', gap: 6, marginTop: 2 }}>
         <button type="submit" style={{
           flex: 1, padding: '7px', background: theme.primary + '20', border: `1px solid ${theme.primary}88`,
-          color: theme.primary, borderRadius: 6, ...mono, fontSize: 10, letterSpacing: 1, cursor: 'pointer',
-        }}>{initial ? 'SAVE' : 'ADD'}</button>
+          color: theme.primary, borderRadius: 6, fontSize: 12, cursor: 'pointer',
+        }}>{initial ? 'Save' : 'Add'}</button>
         <button type="button" onClick={onCancel} style={{
           padding: '7px 12px', background: 'transparent', border: `1px solid ${theme.border}`,
-          color: theme.muted, borderRadius: 6, ...mono, fontSize: 10, letterSpacing: 1, cursor: 'pointer',
-        }}>CANCEL</button>
+          color: theme.muted, borderRadius: 6, fontSize: 12, cursor: 'pointer',
+        }}>Cancel</button>
       </div>
     </form>
   )
 }
 
 function TodoRow({ todo, onToggle, onEdit, onDelete, onDragStart, onDragOver, onDrop, isDragging, theme }) {
-  const mono = { fontFamily: 'Courier New, monospace' }
   return (
     <div
       draggable
@@ -99,7 +97,7 @@ function TodoRow({ todo, onToggle, onEdit, onDelete, onDragStart, onDragOver, on
       }}
     >
       <span style={{
-        ...mono, color: theme.muted, cursor: 'grab', fontSize: 12,
+        color: theme.muted, cursor: 'grab', fontSize: 12,
         userSelect: 'none', flexShrink: 0, paddingTop: 1,
       }}>⋮⋮</span>
       <button
@@ -109,7 +107,7 @@ function TodoRow({ todo, onToggle, onEdit, onDelete, onDragStart, onDragOver, on
           border: todo.completed ? 'none' : `1.5px solid ${theme.muted}55`,
           background: todo.completed ? theme.primary : 'transparent',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 9, color: '#000', cursor: 'pointer', padding: 0,
+          fontSize: 12, color: theme.onPrimary, cursor: 'pointer', padding: 0,
         }}
       >{todo.completed ? '✓' : ''}</button>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -120,17 +118,17 @@ function TodoRow({ todo, onToggle, onEdit, onDelete, onDragStart, onDragOver, on
         }}>{todo.text}</div>
         <div style={{ display: 'flex', gap: 6, marginTop: 3, alignItems: 'center', flexWrap: 'wrap' }}>
           {todo.category && todo.category !== 'other' && (
-            <span style={{ ...mono, fontSize: 8, letterSpacing: 1, color: theme.muted, textTransform: 'uppercase' }}>
+            <span style={{ fontSize: 12, color: theme.muted }}>
               {todo.category}
             </span>
           )}
           {todo.dueDate && (
-            <span style={{ ...mono, fontSize: 8, letterSpacing: 1, color: theme.muted }}>
-              · DUE {new Date(todo.dueDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}
+            <span style={{ fontSize: 12, color: theme.muted }}>
+              · due {new Date(todo.dueDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
             </span>
           )}
           {todo.urgent && !todo.completed && (
-            <span style={{ ...mono, fontSize: 8, letterSpacing: 1, color: theme.primary, fontWeight: 600 }}>· URGENT</span>
+            <span style={{ fontSize: 12, color: theme.primary, fontWeight: 600 }}>· Important</span>
           )}
         </div>
       </div>
@@ -148,11 +146,11 @@ function TodoRow({ todo, onToggle, onEdit, onDelete, onDragStart, onDragOver, on
   )
 }
 
-function ProgressBar({ value, total, color, animate }) {
+function ProgressBar({ value, total, color, track, animate }) {
   return (
-    <div style={{ height: 2, background: 'rgba(255,255,255,0.06)', borderRadius: 1, marginBottom: 12 }}>
+    <div style={{ height: 6, background: track, borderRadius: 99, marginBottom: 12 }}>
       <div style={{
-        height: '100%', background: color, borderRadius: 1,
+        height: '100%', background: color, borderRadius: 99,
         width: total ? `${(value / total) * 100}%` : '0%',
         transition: animate ? 'width 0.3s' : 'none',
       }} />
@@ -160,6 +158,7 @@ function ProgressBar({ value, total, color, animate }) {
   )
 }
 
+const BUCKET_LABEL = { OVERDUE: 'Overdue', TODAY: 'Today', TOMORROW: 'Tomorrow', 'THIS WEEK': 'This week', 'NEXT WEEK': 'Next week', LATER: 'Later', WHENEVER: 'Any time' }
 const BUCKET_ORDER = ['OVERDUE', 'TODAY', 'TOMORROW', 'THIS WEEK', 'NEXT WEEK', 'LATER', 'WHENEVER']
 
 function bucketFor(todo, now) {
@@ -196,7 +195,6 @@ export default function Checklist() {
   const [editingId, setEditingId] = useState(null)
   const [draggingId, setDraggingId] = useState(null)
   const dragOverId = useRef(null)
-  const mono = { fontFamily: 'Courier New, monospace' }
 
   const now = new Date()
   const sortedTodos = [...todos].sort(compareTodos)
@@ -234,22 +232,22 @@ export default function Checklist() {
       {/* Sub-tabs */}
       <div style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
         {[
-          { id: 'todos', label: `Tasks ${todoCount}/${todos.length}` },
-          { id: 'packing', label: `Pack ${packCount}/${PACKING.length}` },
+          { id: 'todos', label: `To-dos ${todoCount}/${todos.length}` },
+          { id: 'packing', label: `Packing ${packCount}/${PACKING.length}` },
         ].map(t => (
           <button key={t.id} onClick={() => setTab(t.id)} style={{
             flex: 1, padding: '6px', borderRadius: 7,
             background: tab === t.id ? theme.primary + '18' : theme.surface,
             border: `1px solid ${tab === t.id ? theme.primary + '55' : theme.border}`,
             color: tab === t.id ? theme.primary : theme.muted,
-            ...mono, fontSize: 9, cursor: 'pointer',
+            fontSize: 12, cursor: 'pointer',
           }}>{t.label}</button>
         ))}
       </div>
 
       {tab === 'todos' && (
         <>
-          <ProgressBar value={todoCount} total={todos.length || 1} color={theme.primary} animate={theme.animations} />
+          <ProgressBar value={todoCount} total={todos.length || 1} color={theme.primary} track={theme.chipBg} animate={theme.animations} />
 
           {!adding && !editingId && (
             <button
@@ -258,9 +256,9 @@ export default function Checklist() {
                 width: '100%', padding: '8px',
                 background: theme.surface, border: `1px dashed ${theme.muted}55`,
                 borderRadius: 8, color: theme.muted,
-                ...mono, fontSize: 10, letterSpacing: 1, cursor: 'pointer', marginBottom: 8,
+                fontSize: 12, cursor: 'pointer', marginBottom: 8,
               }}
-            >+ ADD TODO</button>
+            >+ Add a to-do</button>
           )}
 
           {adding && (
@@ -273,17 +271,17 @@ export default function Checklist() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {BUCKET_ORDER.filter(b => grouped[b].length > 0).map(bucket => {
-              const bucketColor = bucket === 'OVERDUE' ? '#EF4444'
+              const bucketColor = bucket === 'OVERDUE' ? theme.danger
                 : bucket === 'TODAY' ? theme.primary
                 : bucket === 'TOMORROW' ? theme.primary
                 : theme.muted
               return (
                 <div key={bucket}>
                   <div style={{
-                    ...mono, fontSize: 8, letterSpacing: 2, color: bucketColor,
+                    fontSize: 12, color: bucketColor,
                     marginBottom: 5, paddingLeft: 4,
                   }}>
-                    {bucket} · {grouped[bucket].length}
+                    {BUCKET_LABEL[bucket]} · {grouped[bucket].length}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                     {grouped[bucket].map(todo => editingId === todo.id ? (
@@ -313,8 +311,8 @@ export default function Checklist() {
               )
             })}
             {sortedTodos.length === 0 && (
-              <div style={{ ...mono, fontSize: 10, color: theme.muted, textAlign: 'center', padding: 24, letterSpacing: 1 }}>
-                NOTHING HERE YET. ADD YOUR FIRST TODO.
+              <div style={{ fontSize: 12, color: theme.muted, textAlign: 'center', padding: 24 }}>
+                Nothing on the list yet. Add your first to-do above.
               </div>
             )}
           </div>
@@ -323,12 +321,12 @@ export default function Checklist() {
 
       {tab === 'packing' && (
         <>
-          <ProgressBar value={packCount} total={PACKING.length} color="#0EA5E9" animate={theme.animations} />
+          <ProgressBar value={packCount} total={PACKING.length} color={theme.info} track={theme.chipBg} animate={theme.animations} />
           {['Bags', 'Clothes', 'Health', 'Gear', 'Documents'].map(cat => {
             const items = PACKING.filter(p => p.category === cat)
             return (
               <div key={cat} style={{ marginBottom: 14 }}>
-                <div style={{ ...mono, fontSize: 8, letterSpacing: 2, color: theme.muted, marginBottom: 5, textTransform: 'uppercase' }}>{cat}</div>
+                <div style={{ fontSize: 12, color: theme.muted, marginBottom: 5 }}>{cat}</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   {items.map(p => (
                     <button
@@ -337,16 +335,16 @@ export default function Checklist() {
                       style={{
                         display: 'flex', alignItems: 'flex-start', gap: 10,
                         padding: '7px 8px', borderRadius: 7, border: 'none', width: '100%',
-                        background: packing[p.id] ? '#0EA5E90A' : theme.surface,
+                        background: packing[p.id] ? theme.chipBg : theme.surface,
                         cursor: 'pointer', textAlign: 'left',
                       }}
                     >
                       <span style={{
                         width: 16, height: 16, borderRadius: 3, flexShrink: 0, marginTop: 2,
-                        border: packing[p.id] ? 'none' : '1.5px solid rgba(255,255,255,0.18)',
-                        background: packing[p.id] ? '#0EA5E9' : 'transparent',
+                        border: packing[p.id] ? 'none' : '1.5px solid ${theme.border}',
+                        background: packing[p.id] ? theme.info : 'transparent',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: 9, color: '#000',
+                        fontSize: 12, color: theme.onPrimary,
                       }}>{packing[p.id] ? '✓' : ''}</span>
                       <span style={{
                         fontSize: 12, lineHeight: 1.5,

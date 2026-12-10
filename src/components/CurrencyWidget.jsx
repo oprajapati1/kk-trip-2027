@@ -16,7 +16,6 @@ export default function CurrencyWidget() {
   const rates = useCurrency()
   const [expanded, setExpanded] = useState(false)
   const [input, setInput] = useState({ currency: 'USD', value: '' })
-  const mono = { fontFamily: 'Courier New, monospace' }
 
   const activeCurrency = phase.currency || 'USD'
 
@@ -48,7 +47,7 @@ export default function CurrencyWidget() {
       <button
         onClick={() => setExpanded(true)}
         style={{
-          ...mono, fontSize: 10, color: theme.primary, letterSpacing: 1,
+          fontSize: 12, color: theme.primary,
           background: theme.surface, border: `1px solid ${theme.border}`,
           borderRadius: 20, padding: '4px 10px', cursor: 'pointer',
           transition: theme.animations ? 'all 0.2s' : 'none',
@@ -60,12 +59,12 @@ export default function CurrencyWidget() {
   return (
     <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-        <span style={{ ...mono, fontSize: 8, letterSpacing: 2, color: theme.muted }}>CONVERT</span>
+        <span style={{ fontSize: 12, color: theme.muted }}>Convert</span>
         <button onClick={() => setExpanded(false)} style={{ background: 'none', border: 'none', color: theme.muted, cursor: 'pointer', fontSize: 16, lineHeight: 1 }}>×</button>
       </div>
       {ROW_CURRENCIES.map(currency => (
         <div key={currency} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
-          <span style={{ ...mono, fontSize: 9, color: currency === activeCurrency ? theme.primary : theme.muted, width: 24, flexShrink: 0 }}>{SYM[currency]}</span>
+          <span style={{ fontSize: 12, color: currency === activeCurrency ? theme.primary : theme.muted, width: 24, flexShrink: 0 }}>{SYM[currency]}</span>
           <input
             type="number" inputMode="decimal"
             value={input.currency === currency ? input.value : getDisplay(currency)}
@@ -75,10 +74,10 @@ export default function CurrencyWidget() {
               flex: 1, background: 'transparent',
               border: `1px solid ${input.currency === currency ? theme.primary + '66' : theme.border}`,
               borderRadius: 6, padding: '4px 8px',
-              color: theme.text, ...mono, fontSize: 12, outline: 'none',
+              color: theme.text, fontSize: 16, outline: 'none',
             }}
           />
-          <span style={{ ...mono, fontSize: 8, color: theme.muted, width: 26 }}>{currency}</span>
+          <span style={{ fontSize: 12, color: theme.muted, width: 26 }}>{currency}</span>
         </div>
       ))}
     </div>

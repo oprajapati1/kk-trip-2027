@@ -5,7 +5,7 @@ import { useAppStore } from '../../store/useAppStore'
 import { BOOKING_TYPES, airportIso, isoToLocalInput, flightSummary, resolveWindowValue } from '../../data/bookings'
 
 const TYPE_ICON = { flight: '✈', hotel: '🛏', activity: '◎', contact: '☎', transport: '→', visa: '📘', insurance: '🛡' }
-const STATUS_COLOR = { confirmed: '#22C55E', pending: '#E8A838', tbd: '#94A3B8' }
+const STATUS_LABEL = { confirmed: 'Booked', pending: 'Waiting to confirm', tbd: 'Not booked yet' }
 
 function bookingDateStr(b) {
   if (!b.date) return ''
@@ -41,16 +41,15 @@ function BookingForm({ initial, onSubmit, onCancel, theme }) {
   const [to, setTo] = useState(initial?.to || '')
   const [departs, setDeparts] = useState(isoToLocalInput(initial?.departs))
   const [arrives, setArrives] = useState(isoToLocalInput(initial?.arrives))
-  const mono = { fontFamily: 'Courier New, monospace' }
 
   const inputStyle = {
-    background: 'rgba(0,0,0,0.25)', color: theme.text,
+    background: theme.card, color: theme.text,
     border: `1px solid ${theme.border}`, borderRadius: 6,
-    padding: '7px 9px', fontSize: 12, outline: 'none',
+    padding: '7px 9px', fontSize: 16, outline: 'none',
     fontFamily: 'inherit', width: '100%',
   }
   const labelStyle = {
-    ...mono, fontSize: 8, letterSpacing: 2, color: theme.muted,
+    fontSize: 12, color: theme.muted,
     marginBottom: 4, display: 'block',
   }
 
@@ -90,42 +89,42 @@ function BookingForm({ initial, onSubmit, onCancel, theme }) {
     }}>
       <div style={{ display: 'flex', gap: 8 }}>
         <div style={{ flex: 1 }}>
-          <label style={labelStyle}>TYPE</label>
-          <select value={type} onChange={e => setType(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 11 }}>
+          <label style={labelStyle}>Type</label>
+          <select value={type} onChange={e => setType(e.target.value)} style={{ ...inputStyle }}>
             {BOOKING_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
           </select>
         </div>
         <div style={{ flex: 1 }}>
-          <label style={labelStyle}>STATUS</label>
-          <select value={status} onChange={e => setStatus(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 11 }}>
-            {['confirmed', 'pending', 'tbd'].map(s => <option key={s} value={s}>{s}</option>)}
+          <label style={labelStyle}>Status</label>
+          <select value={status} onChange={e => setStatus(e.target.value)} style={{ ...inputStyle }}>
+            {['confirmed', 'pending', 'tbd'].map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
           </select>
         </div>
       </div>
 
       <div>
-        <label style={labelStyle}>TITLE</label>
+        <label style={labelStyle}>Name</label>
         <input type="text" value={title} onChange={e => setTitle(e.target.value)} style={inputStyle} autoFocus />
       </div>
 
       <div>
-        <label style={labelStyle}>DATE</label>
+        <label style={labelStyle}>Date</label>
         <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
           {['single', 'range'].map(m => (
             <button key={m} type="button" onClick={() => setDateMode(m)} style={{
-              ...mono, fontSize: 9, letterSpacing: 1, padding: '4px 10px', borderRadius: 5,
+              fontSize: 12, padding: '4px 10px', borderRadius: 5,
               background: dateMode === m ? theme.primary + '20' : 'transparent',
               border: `1px solid ${dateMode === m ? theme.primary + '55' : theme.border}`,
               color: dateMode === m ? theme.primary : theme.muted, cursor: 'pointer',
-            }}>{m.toUpperCase()}</button>
+            }}>{m === 'single' ? 'One day' : m === 'range' ? 'Several days' : m}</button>
           ))}
         </div>
         {dateMode === 'single' ? (
-          <input type="date" value={dateSingle} onChange={e => setDateSingle(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 11 }} />
+          <input type="date" value={dateSingle} onChange={e => setDateSingle(e.target.value)} style={{ ...inputStyle }} />
         ) : (
           <div style={{ display: 'flex', gap: 6 }}>
-            <input type="date" value={dateStart} onChange={e => setDateStart(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 11 }} />
-            <input type="date" value={dateEnd} onChange={e => setDateEnd(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 11 }} />
+            <input type="date" value={dateStart} onChange={e => setDateStart(e.target.value)} style={{ ...inputStyle }} />
+            <input type="date" value={dateEnd} onChange={e => setDateEnd(e.target.value)} style={{ ...inputStyle }} />
           </div>
         )}
       </div>
@@ -134,76 +133,77 @@ function BookingForm({ initial, onSubmit, onCancel, theme }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div style={{ display: 'flex', gap: 8 }}>
             <div style={{ flex: 1 }}>
-              <label style={labelStyle}>FROM (AIRPORT CODE)</label>
-              <input type="text" value={from} onChange={e => setFrom(e.target.value)} maxLength={3} placeholder="BOS" style={{ ...inputStyle, ...mono, fontSize: 11, textTransform: 'uppercase' }} />
+              <label style={labelStyle}>From (airport code)</label>
+              <input type="text" value={from} onChange={e => setFrom(e.target.value)} maxLength={3} placeholder="BOS" style={{ ...inputStyle }} />
             </div>
             <div style={{ flex: 1 }}>
               <label style={labelStyle}>TO</label>
-              <input type="text" value={to} onChange={e => setTo(e.target.value)} maxLength={3} placeholder="HND" style={{ ...inputStyle, ...mono, fontSize: 11, textTransform: 'uppercase' }} />
+              <input type="text" value={to} onChange={e => setTo(e.target.value)} maxLength={3} placeholder="HND" style={{ ...inputStyle }} />
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <div style={{ flex: 1 }}>
-              <label style={labelStyle}>DEPARTS (LOCAL TIME)</label>
-              <input type="datetime-local" value={departs} onChange={e => setDeparts(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 10 }} />
+              <label style={labelStyle}>Leaves (local time)</label>
+              <input type="datetime-local" value={departs} onChange={e => setDeparts(e.target.value)} style={{ ...inputStyle }} />
             </div>
             <div style={{ flex: 1 }}>
-              <label style={labelStyle}>ARRIVES (LOCAL TIME)</label>
-              <input type="datetime-local" value={arrives} onChange={e => setArrives(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 10 }} />
+              <label style={labelStyle}>Lands (local time)</label>
+              <input type="datetime-local" value={arrives} onChange={e => setArrives(e.target.value)} style={{ ...inputStyle }} />
             </div>
           </div>
         </div>
       )}
 
       <div>
-        <label style={labelStyle}>REFERENCE</label>
-        <input type="text" value={reference} onChange={e => setReference(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 11 }} placeholder="confirmation # / ticket #" />
+        <label style={labelStyle}>Confirmation number</label>
+        <input type="text" value={reference} onChange={e => setReference(e.target.value)} style={{ ...inputStyle }} placeholder="confirmation # / ticket #" />
       </div>
 
       <div style={{ display: 'flex', gap: 8 }}>
         <div style={{ flex: 1 }}>
-          <label style={labelStyle}>PHONE</label>
-          <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 11 }} placeholder="+81 … / +82 …" />
+          <label style={labelStyle}>Phone</label>
+          <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} style={{ ...inputStyle }} placeholder="+81 … / +82 …" />
         </div>
         <div style={{ flex: 1 }}>
-          <label style={labelStyle}>ADDRESS / URL</label>
-          <input type="text" value={address} onChange={e => setAddress(e.target.value)} style={{ ...inputStyle, ...mono, fontSize: 11 }} />
+          <label style={labelStyle}>Address or link</label>
+          <input type="text" value={address} onChange={e => setAddress(e.target.value)} style={{ ...inputStyle }} />
         </div>
       </div>
 
       <div>
-        <label style={labelStyle}>NOTES</label>
+        <label style={labelStyle}>Notes</label>
         <textarea
           value={notes} onChange={e => setNotes(e.target.value)} rows={2}
           style={{ ...inputStyle, fontSize: 12, resize: 'vertical', fontFamily: 'inherit' }}
         />
       </div>
 
-      <details style={{ ...mono, fontSize: 9, color: theme.muted, letterSpacing: 1 }}>
-        <summary style={{ cursor: 'pointer', padding: '4px 0' }}>SURFACE WINDOW (advanced)</summary>
+      <details style={{ fontSize: 13, color: theme.muted }}>
+        <summary style={{ cursor: 'pointer', padding: '4px 0' }}>When to show it on Today (optional)</summary>
         <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-          <input type="datetime-local" value={windowStart} onChange={e => setWindowStart(e.target.value)} style={{ ...inputStyle, fontSize: 10 }} />
-          <input type="datetime-local" value={windowEnd} onChange={e => setWindowEnd(e.target.value)} style={{ ...inputStyle, fontSize: 10 }} />
+          <label style={{ flex: 1 }}><span style={labelStyle}>From</span>
+            <input type="datetime-local" value={windowStart} onChange={e => setWindowStart(e.target.value)} style={{ ...inputStyle, width: '100%' }} /></label>
+          <label style={{ flex: 1 }}><span style={labelStyle}>Until</span>
+            <input type="datetime-local" value={windowEnd} onChange={e => setWindowEnd(e.target.value)} style={{ ...inputStyle, width: '100%' }} /></label>
         </div>
       </details>
 
       <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
         <button type="submit" style={{
           flex: 1, padding: '8px', background: theme.primary + '20', border: `1px solid ${theme.primary}88`,
-          color: theme.primary, borderRadius: 6, ...mono, fontSize: 10, letterSpacing: 1, cursor: 'pointer',
-        }}>{initial ? 'SAVE' : 'ADD'}</button>
+          color: theme.primary, borderRadius: 6, fontSize: 12, cursor: 'pointer',
+        }}>{initial ? 'Save' : 'Add'}</button>
         <button type="button" onClick={onCancel} style={{
           padding: '8px 14px', background: 'transparent', border: `1px solid ${theme.border}`,
-          color: theme.muted, borderRadius: 6, ...mono, fontSize: 10, letterSpacing: 1, cursor: 'pointer',
-        }}>CANCEL</button>
+          color: theme.muted, borderRadius: 6, fontSize: 12, cursor: 'pointer',
+        }}>Cancel</button>
       </div>
     </form>
   )
 }
 
 function BookingRow({ booking, onEdit, theme }) {
-  const mono = { fontFamily: 'Courier New, monospace' }
-  const statusColor = STATUS_COLOR[booking.status] || theme.muted
+  const statusColor = { confirmed: theme.success, pending: theme.warning }[booking.status] || theme.muted
   return (
     <button
       onClick={() => onEdit(booking.id)}
@@ -220,19 +220,19 @@ function BookingRow({ booking, onEdit, theme }) {
           <span style={{ fontSize: 13, fontWeight: 500, color: theme.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {booking.title}
           </span>
-          <span style={{ ...mono, fontSize: 8, letterSpacing: 1, color: statusColor, flexShrink: 0 }}>
-            ● {booking.status?.toUpperCase()}
+          <span style={{ fontSize: 12, color: statusColor, flexShrink: 0 }}>
+            ● {STATUS_LABEL[booking.status] || booking.status}
           </span>
         </div>
-        <div style={{ ...mono, fontSize: 9, color: theme.muted, letterSpacing: 1 }}>
-          {bookingDateStr(booking).toUpperCase()}
+        <div style={{ fontSize: 12, color: theme.muted }}>
+          {bookingDateStr(booking)}
           {booking.reference && <> · {booking.reference}</>}
         </div>
         {flightSummary(booking) && (
-          <div style={{ ...mono, fontSize: 9, color: theme.text, marginTop: 3 }}>{flightSummary(booking)}</div>
+          <div style={{ fontSize: 12, color: theme.text, marginTop: 3 }}>{flightSummary(booking)}</div>
         )}
         {booking.details?.phone && (
-          <div style={{ ...mono, fontSize: 10, color: theme.primary, marginTop: 3 }}>
+          <div style={{ fontSize: 12, color: theme.primary, marginTop: 3 }}>
             ☎ {booking.details.phone}
           </div>
         )}
@@ -246,7 +246,6 @@ export default function BookingsDrawer() {
   const { bookings, addBooking, updateBooking, deleteBooking, bookingsDrawerOpen, setBookingsDrawerOpen } = useAppStore()
   const [adding, setAdding] = useState(false)
   const [editingId, setEditingId] = useState(null)
-  const mono = { fontFamily: 'Courier New, monospace' }
 
   if (!bookingsDrawerOpen) return null
 
@@ -261,7 +260,7 @@ export default function BookingsDrawer() {
 
   return (
     <div
-      style={{ position: 'fixed', inset: 0, zIndex: 250, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'flex-end' }}
+      style={{ position: 'fixed', inset: 0, zIndex: 250, background: theme.scrim, display: 'flex', alignItems: 'flex-end' }}
       onClick={close}
     >
       <div
@@ -278,12 +277,12 @@ export default function BookingsDrawer() {
         {/* Handle + header */}
         <div style={{ flexShrink: 0, padding: '12px 16px 8px', borderBottom: `1px solid ${theme.border}` }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
-            <div style={{ width: 32, height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.18)' }} />
+            <div style={{ width: 32, height: 3, borderRadius: 2, background: theme.border }} />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
               <div style={{ fontSize: 16, color: theme.text, fontWeight: 500 }}>Bookings</div>
-              <div style={{ ...mono, fontSize: 8, letterSpacing: 2, color: theme.muted, marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: theme.muted, marginTop: 2 }}>
                 {bookings.length} TOTAL
               </div>
             </div>
@@ -293,17 +292,17 @@ export default function BookingsDrawer() {
                   onClick={() => setAdding(true)}
                   style={{
                     padding: '7px 12px', background: theme.primary + '20', border: `1px solid ${theme.primary}88`,
-                    color: theme.primary, borderRadius: 6, ...mono, fontSize: 10, letterSpacing: 1, cursor: 'pointer',
+                    color: theme.primary, borderRadius: 6, fontSize: 12, cursor: 'pointer',
                   }}
-                >+ ADD</button>
+                >+ Add</button>
               )}
               <button
                 onClick={close}
                 style={{
                   padding: '7px 12px', background: theme.surface, border: `1px solid ${theme.border}`,
-                  color: theme.muted, borderRadius: 6, ...mono, fontSize: 10, letterSpacing: 1, cursor: 'pointer',
+                  color: theme.muted, borderRadius: 6, fontSize: 12, cursor: 'pointer',
                 }}
-              >CLOSE</button>
+              >Close</button>
             </div>
           </div>
         </div>
@@ -331,9 +330,9 @@ export default function BookingsDrawer() {
                 style={{
                   width: '100%', padding: '8px', marginBottom: 12,
                   background: 'transparent', border: `1px solid ${theme.border}`,
-                  color: '#EF4444', borderRadius: 6, ...mono, fontSize: 10, letterSpacing: 1, cursor: 'pointer',
+                  color: theme.danger, borderRadius: 6, fontSize: 12, cursor: 'pointer',
                 }}
-              >🗑 DELETE BOOKING</button>
+              >Delete booking</button>
             </div>
           )}
 
@@ -343,7 +342,7 @@ export default function BookingsDrawer() {
                 <BookingRow key={b.id} booking={b} onEdit={setEditingId} theme={theme} />
               ))}
               {sorted.length === 0 && (
-                <div style={{ ...mono, fontSize: 10, color: theme.muted, textAlign: 'center', padding: 32, letterSpacing: 1 }}>
+                <div style={{ fontSize: 12, color: theme.muted, textAlign: 'center', padding: 32 }}>
                   NO BOOKINGS YET. TAP + ADD.
                 </div>
               )}

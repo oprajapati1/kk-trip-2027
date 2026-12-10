@@ -7,7 +7,6 @@ export default function RainPlanCard({ day, rainSoon }) {
   const manual = useAppStore(s => !!s.rainDays?.[day?.date])
   const toggleRainDay = useAppStore(s => s.toggleRainDay)
   if (!day?.rainPlan) return null
-  const mono = { fontFamily: 'Courier New, monospace' }
   const show = rainSoon || manual
 
   if (!show) {
@@ -29,12 +28,12 @@ export default function RainPlanCard({ day, rainSoon }) {
       background: theme.surface, border: `1px solid ${theme.primary}55`,
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-        <span style={{ ...mono, fontSize: 8, letterSpacing: 2, color: theme.primary }}>
-          ☔ RAIN PLAN{rainSoon && !manual ? ' · RAIN LIKELY' : ''}
+        <span style={{ fontSize: 12, color: theme.primary }}>
+          ☔ Rainy day plan{rainSoon && !manual ? ' · rain is likely' : ''}
         </span>
         {manual && (
           <button onClick={() => toggleRainDay(day.date)} style={{
-            background: 'none', border: 'none', color: theme.muted, cursor: 'pointer', ...mono, fontSize: 9,
+            background: 'none', border: 'none', color: theme.muted, cursor: 'pointer', fontSize: 12,
           }}>hide</button>
         )}
       </div>

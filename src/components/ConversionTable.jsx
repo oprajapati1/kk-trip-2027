@@ -24,7 +24,6 @@ function formatVal(val, currency) {
 export default function ConversionTable() {
   const theme = useTheme()
   const rates = useCurrency()
-  const mono = { fontFamily: 'Courier New, monospace' }
 
   // Anchor side = the one the user last typed in. Other side derives.
   const { phase } = useTripNow()
@@ -63,15 +62,15 @@ export default function ConversionTable() {
   }
 
   const inputStyle = {
-    background: 'rgba(0,0,0,0.25)', border: `1px solid ${theme.border}`,
+    background: theme.card, border: `1px solid ${theme.border}`,
     borderRadius: 6, padding: '8px 10px',
-    color: theme.text, ...mono, fontSize: 14, outline: 'none',
+    color: theme.text, fontSize: 14, outline: 'none',
     flex: 1, minWidth: 0,
   }
   const selectStyle = {
-    background: 'rgba(0,0,0,0.25)', border: `1px solid ${theme.border}`,
+    background: theme.card, border: `1px solid ${theme.border}`,
     borderRadius: 6, padding: '8px 8px',
-    color: theme.text, ...mono, fontSize: 11, outline: 'none',
+    color: theme.text, fontSize: 16, outline: 'none',
     cursor: 'pointer', flexShrink: 0,
   }
 
@@ -80,8 +79,8 @@ export default function ConversionTable() {
       background: theme.surface, border: `1px solid ${theme.border}`,
       borderRadius: 10, padding: 12, marginBottom: 16,
     }}>
-      <div style={{ ...mono, fontSize: 8, letterSpacing: 2, color: theme.muted, marginBottom: 10 }}>
-        CONVERT
+      <div style={{ fontSize: 12, color: theme.muted, marginBottom: 10 }}>
+        Convert
       </div>
 
       {/* Headline */}
@@ -92,7 +91,7 @@ export default function ConversionTable() {
         <div style={{ fontSize: 22, color: theme.primary, fontWeight: 500, lineHeight: 1.15 }}>
           {formatVal(toValue, to.currency)} {CODE_TO_LABEL[to.currency]}
         </div>
-        <div style={{ ...mono, fontSize: 9, color: theme.muted, marginTop: 4, letterSpacing: 1 }}>
+        <div style={{ fontSize: 12, color: theme.muted, marginTop: 4 }}>
           1 {from.currency} = {formatVal(conversionRate, to.currency)} {to.currency}
         </div>
       </div>
@@ -121,7 +120,7 @@ export default function ConversionTable() {
           style={{
             background: theme.surface, border: `1px solid ${theme.border}`,
             color: theme.muted, borderRadius: 16, padding: '3px 12px',
-            ...mono, fontSize: 11, cursor: 'pointer',
+            fontSize: 12, cursor: 'pointer',
           }}
         >⇅ swap</button>
       </div>
@@ -143,8 +142,8 @@ export default function ConversionTable() {
         </select>
       </div>
 
-      <div style={{ ...mono, fontSize: 8, color: theme.muted, marginTop: 10, letterSpacing: 1, opacity: 0.7 }}>
-        RATES UPDATE DAILY · CACHED 24H
+      <div style={{ fontSize: 12, color: theme.muted, marginTop: 10, opacity: 0.7 }}>
+        Rates update once a day
       </div>
     </div>
   )

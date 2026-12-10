@@ -76,6 +76,8 @@ export const useAppStore = create(
       bookings: mergeBookings([]),
       deletedSeedIds: [],
       rainDays: {},
+      themeMode: 'auto',
+      setThemeMode: (themeMode) => set({ themeMode }),
 
       // Rain plan: manual "It's raining" switch per trip date
       toggleRainDay: (date) =>
@@ -181,6 +183,12 @@ export const useAppStore = create(
       bookingsDrawerOpen: false,
 
       setSelectedDay: (date) => set({ selectedDay: date }),
+      // Zoom the map back out to all five cities (not saved between visits).
+      tripViewNonce: 0,
+      // Open a day from the map; the nonce makes the map fly there even if that day is already open.
+      dayViewNonce: 0,
+      openDay: (date) => set((st) => ({ selectedDay: date, activePanel: 'today', drawerOpen: true, dayViewNonce: st.dayViewNonce + 1 })),
+      showWholeTrip: () => set((st) => ({ selectedDay: null, drawerOpen: false, tripViewNonce: st.tripViewNonce + 1 })),
       setDrawerOpen: (open) => set({ drawerOpen: open }),
       setActivePanel: (panel) => set({ activePanel: panel, drawerOpen: true }),
       setBookingsDrawerOpen: (open) => set({ bookingsDrawerOpen: open }),
@@ -195,6 +203,7 @@ export const useAppStore = create(
         journal: s.journal,
         bookings: s.bookings,
         rainDays: s.rainDays,
+        themeMode: s.themeMode,
         deletedSeedIds: s.deletedSeedIds,
       }),
       onRehydrateStorage: () => (state) => {
@@ -205,6 +214,7 @@ export const useAppStore = create(
         if (!Array.isArray(state.deletedSeedIds)) state.deletedSeedIds = []
         state.bookings = mergeBookings(state.bookings, state.deletedSeedIds)
         if (!state.rainDays || typeof state.rainDays !== 'object') state.rainDays = {}
+        if (!['auto', 'light', 'dark'].includes(state.themeMode)) state.themeMode = 'auto'
       },
     }
   )
