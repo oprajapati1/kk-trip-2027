@@ -76,6 +76,8 @@ export const useAppStore = create(
       bookings: mergeBookings([]),
       deletedSeedIds: [],
       rainDays: {},
+      themeMode: 'auto',
+      setThemeMode: (themeMode) => set({ themeMode }),
 
       // Rain plan: manual "It's raining" switch per trip date
       toggleRainDay: (date) =>
@@ -195,6 +197,7 @@ export const useAppStore = create(
         journal: s.journal,
         bookings: s.bookings,
         rainDays: s.rainDays,
+        themeMode: s.themeMode,
         deletedSeedIds: s.deletedSeedIds,
       }),
       onRehydrateStorage: () => (state) => {
@@ -205,6 +208,7 @@ export const useAppStore = create(
         if (!Array.isArray(state.deletedSeedIds)) state.deletedSeedIds = []
         state.bookings = mergeBookings(state.bookings, state.deletedSeedIds)
         if (!state.rainDays || typeof state.rainDays !== 'object') state.rainDays = {}
+        if (!['auto', 'light', 'dark'].includes(state.themeMode)) state.themeMode = 'auto'
       },
     }
   )
