@@ -156,11 +156,11 @@ function Section({ label, children }) {
 export default function Today() {
   const theme = useTheme()
   const { todos, bookings, selectedDay, setActivePanel, setBookingsDrawerOpen } = useAppStore()
-  const weather = useWeather(theme.phase)
   const cd = useCountdown(DEPARTURE)
   const mono = { fontFamily: 'Courier New, monospace' }
 
-  const { now, date: todayStr, dayNum } = useTripNow()
+  const { now, phase, date: todayStr, dayNum } = useTripNow()
+  const weather = useWeather(phase)
   const isOnTrip = dayNum !== null
   const todayData = DAILY_LOCATIONS.find(d => d.date === todayStr)
 

@@ -1,47 +1,48 @@
 import { useState, useEffect } from 'react'
+import { isRainSoon } from './rain'
 
-const CACHE_KEY = 'sea-weather-cache'
+const CACHE_PREFIX = 'kk-weather-cache'
 const CACHE_TTL_MS = 60 * 60 * 1000
+const API = 'https://api.openweathermap.org/data/2.5'
 
-const PHASE_CITY = {
-  'pre-trip':   { city: 'Chicago', lat: 41.88, lon: -87.63 },
-  'bangkok':    { city: 'Bangkok', lat: 13.76, lon: 100.50 },
-  'islands':    { city: 'Koh Tao', lat: 10.10, lon: 99.84 },
-  'yogyakarta': { city: 'Yogyakarta', lat: -7.80, lon: 110.37 },
-  'vipassana':  { city: 'Chiang Mai', lat: 18.79, lon: 98.98 },
-  'buffer':     { city: 'Bangkok', lat: 13.76, lon: 100.50 },
-  'post-trip':  { city: 'Boston', lat: 42.36, lon: -71.06 },
-}
-
+// phase: a PHASES entry from data/trip.js. Returns null when there is no city, no key, or a fetch fails.
 export function useWeather(phase) {
-  const [weather, setWeather] = useState(null)
+  const [state, setState] = useState({ key: null, data: null })
+  const phaseKey = phase?.key
+  const loc = phase?.weather
 
   useEffect(() => {
-    const key = import.meta.env.VITE_WEATHER_KEY
-    if (!key || !phase) return
-    const cacheKey = `${CACHE_KEY}-${phase}`
+    const apiKey = import.meta.env.VITE_WEATHER_KEY
+    if (!apiKey || !loc) return
+    const cacheKey = `${CACHE_PREFIX}-${phaseKey}`
     try {
       const cached = JSON.parse(localStorage.getItem(cacheKey))
       if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
-        setWeather(cached.data)
+        setState({ key: phaseKey, data: cached.data })
         return
       }
     } catch {}
-    const { lat, lon } = PHASE_CITY[phase] || PHASE_CITY['bangkok']
-    fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${key}&units=metric`)
-      .then((r) => r.json())
-      .then((data) => {
+    let cancelled = false
+    const q = `lat=${loc.lat}&lon=${loc.lon}&appid=${apiKey}&units=metric`
+    Promise.all([
+      fetch(`${API}/weather?${q}`).then(r => r.json()),
+      fetch(`${API}/forecast?${q}`).then(r => r.json()),
+    ])
+      .then(([current, forecast]) => {
         const parsed = {
-          temp: Math.round(data.main.temp),
-          feels: Math.round(data.main.feels_like),
-          desc: data.weather[0].description,
-          city: PHASE_CITY[phase]?.city || 'Bangkok',
+          temp: Math.round(current.main.temp),
+          feels: Math.round(current.main.feels_like),
+          desc: current.weather[0].description,
+          city: loc.city,
+          rainSoon: isRainSoon({ current, forecast }, new Date()),
         }
-        setWeather(parsed)
         localStorage.setItem(cacheKey, JSON.stringify({ data: parsed, ts: Date.now() }))
+        if (!cancelled) setState({ key: phaseKey, data: parsed })
       })
       .catch(() => {})
-  }, [phase])
+    return () => { cancelled = true }
+  }, [phaseKey, loc])
 
-  return weather
+  // Never show one city's weather under another phase.
+  return loc && state.key === phaseKey ? state.data : null
 }
