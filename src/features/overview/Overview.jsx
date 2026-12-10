@@ -68,7 +68,7 @@ export default function Overview() {
             >
               <div style={{ width: 4, background: color, borderRadius: 2, flexShrink: 0 }} />
               <div style={{ width: 44, flexShrink: 0, textAlign: 'left' }}>
-                <div style={{ fontSize: 14, fontWeight: 700, color: isToday ? color : theme.text, lineHeight: 1 }}>{day.dayNum}</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: isToday ? theme.primary : theme.text, lineHeight: 1 }}>{day.dayNum}</div>
                 <div style={{ fontSize: 12, color: theme.muted, marginTop: 3 }}>
                   {weekday}
                 </div>
@@ -77,9 +77,9 @@ export default function Overview() {
                 </div>
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12, color, marginBottom: 3 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: theme.muted, marginBottom: 3 }}>
                   {PHASE_LABEL[day.phase] || day.phase}
-                  {isToday && <span style={{ color, marginLeft: 6 }}>· Today</span>}
+                  {isToday && <span style={{ color: theme.primary, marginLeft: 6 }}>· Today</span>}
                 </div>
                 <div style={{ fontSize: 13, color: theme.text, lineHeight: 1.35 }}>
                   {day.label}

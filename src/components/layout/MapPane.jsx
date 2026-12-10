@@ -64,7 +64,18 @@ export default function MapPane({ onPinTap }) {
     map.current.setStyle(theme.mapStyle)
   }, [theme.mapStyle])
 
-  // Render pins when selectedDay changes
+  // Fly to a day only when the chosen day changes (not when light/dark switches).
+  useEffect(() => {
+    if (!map.current || !selectedDay) return
+    const day = DAILY_LOCATIONS.find(d => d.date === selectedDay)
+    if (!day) return
+    map.current.flyTo({
+      center: day.camera.center, zoom: day.camera.zoom,
+      duration: 1200, curve: 1.4, essential: true,
+    })
+  }, [selectedDay])
+
+  // Draw the day's pins; redrawn in place when the colours change.
   useEffect(() => {
     if (!map.current) return
     clearMarkers()
@@ -72,11 +83,6 @@ export default function MapPane({ onPinTap }) {
 
     const day = DAILY_LOCATIONS.find(d => d.date === selectedDay)
     if (!day) return
-
-    map.current.flyTo({
-      center: day.camera.center, zoom: day.camera.zoom,
-      duration: 1200, curve: 1.4, essential: true,
-    })
 
     day.pins.forEach(pin => {
       // Outer element: Mapbox owns its `transform` for translate(x, y) positioning.
