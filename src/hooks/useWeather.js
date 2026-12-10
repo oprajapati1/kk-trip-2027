@@ -5,23 +5,27 @@ const CACHE_PREFIX = 'kk-weather-cache'
 const CACHE_TTL_MS = 60 * 60 * 1000
 const API = 'https://api.openweathermap.org/data/2.5'
 
+function readCache(phaseKey) {
+  try {
+    const cached = JSON.parse(localStorage.getItem(`${CACHE_PREFIX}-${phaseKey}`))
+    return cached && Date.now() - cached.ts < CACHE_TTL_MS ? cached.data : null
+  } catch {
+    return null // unreadable cache: refetch
+  }
+}
+
 // phase: a PHASES entry from data/trip.js. Returns null when there is no city, no key, or a fetch fails.
 export function useWeather(phase) {
   const [state, setState] = useState({ key: null, data: null })
   const phaseKey = phase?.key
   const loc = phase?.weather
 
+  const cached = loc ? readCache(phaseKey) : null
+
   useEffect(() => {
     const apiKey = import.meta.env.VITE_WEATHER_KEY
-    if (!apiKey || !loc) return
+    if (!apiKey || !loc || readCache(phaseKey)) return
     const cacheKey = `${CACHE_PREFIX}-${phaseKey}`
-    try {
-      const cached = JSON.parse(localStorage.getItem(cacheKey))
-      if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
-        setState({ key: phaseKey, data: cached.data })
-        return
-      }
-    } catch {}
     let cancelled = false
     const q = `lat=${loc.lat}&lon=${loc.lon}&appid=${apiKey}&units=metric`
     Promise.all([
@@ -44,5 +48,6 @@ export function useWeather(phase) {
   }, [phaseKey, loc])
 
   // Never show one city's weather under another phase.
-  return loc && state.key === phaseKey ? state.data : null
+  if (!loc) return null
+  return state.key === phaseKey ? state.data : cached
 }

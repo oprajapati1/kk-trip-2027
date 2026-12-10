@@ -57,3 +57,15 @@ describe('useTripNow', () => {
     vi.useRealTimers()
   })
 })
+
+import { dayBounds } from '../data/trip'
+describe('dayBounds', () => {
+  it('uses the day’s city clock, not the device clock', () => {
+    const [s, e] = dayBounds('2027-06-04', 'osaka')
+    expect(s).toBe(Date.parse('2027-06-04T00:00:00+09:00'))
+    expect(e).toBe(Date.parse('2027-06-05T00:00:00+09:00') - 1)
+  })
+  it('uses Boston time for travel-out days', () => {
+    expect(dayBounds('2027-05-27', 'transit-out')[0]).toBe(Date.parse('2027-05-27T00:00:00-04:00'))
+  })
+})

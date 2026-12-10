@@ -3,7 +3,7 @@ import { useTheme } from '../../theme/useTheme'
 import { useAppStore } from '../../store/useAppStore'
 import { DAILY_LOCATIONS } from '../../data/dailyLocations'
 import { PHASE_TOKENS } from '../../theme/tokens'
-import { PHASES, localDateAt } from '../../data/trip'
+import { PHASES, localDateAt, dayBounds } from '../../data/trip'
 import RainPlanCard from './RainPlanCard'
 
 const TYPE_ICON = {
@@ -13,11 +13,11 @@ const TYPE_ICON = {
 const PHASE_LABEL = Object.fromEntries(PHASES.map(p => [p.key, p.label]))
 const BOOKING_TYPE_ICON = { flight: '✈', hotel: '🛏', activity: '◎', contact: '☎', transport: '→', visa: '📘', insurance: '🛡' }
 
-function dateInBookingWindow(dateStr, booking) {
-  const dayStart = new Date(dateStr + 'T00:00')
-  const dayEnd = new Date(dateStr + 'T23:59')
-  const winStart = new Date(booking.contextWindow.start)
-  const winEnd = new Date(booking.contextWindow.end)
+function dateInBookingWindow(day, booking) {
+  const [dayStart, dayEnd] = dayBounds(day.date, day.phase)
+  const winStart = Date.parse(booking.contextWindow?.start)
+  const winEnd = Date.parse(booking.contextWindow?.end)
+  if (Number.isNaN(winStart) || Number.isNaN(winEnd)) return false
   return winEnd >= dayStart && winStart <= dayEnd
 }
 
@@ -92,7 +92,7 @@ export default function DayDetail({ date }) {
   const monthDay = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
   // Active bookings for this day
-  const dayBookings = bookings.filter(b => dateInBookingWindow(date, b)).slice(0, 3)
+  const dayBookings = bookings.filter(b => dateInBookingWindow(day, b)).slice(0, 3)
 
   // Tomorrow preview
   const idx = DAILY_LOCATIONS.findIndex(d => d.date === date)

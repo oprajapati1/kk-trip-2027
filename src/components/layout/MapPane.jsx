@@ -21,6 +21,8 @@ function addRouteLayer(map, primary) {
   }
 }
 
+mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN || ''
+
 export default function MapPane({ onPinTap }) {
   const theme = useTheme()
   const { selectedDay } = useAppStore()
@@ -29,10 +31,9 @@ export default function MapPane({ onPinTap }) {
   const markers = useRef([])
   const currentStyle = useRef(theme.mapStyle)
   const themeRef = useRef(theme)
-  themeRef.current = theme
+  useEffect(() => { themeRef.current = theme }, [theme])
 
   const token = import.meta.env.VITE_MAPBOX_TOKEN
-  mapboxgl.accessToken = token || ''
 
   const clearMarkers = useCallback(() => {
     markers.current.forEach(m => m.remove())

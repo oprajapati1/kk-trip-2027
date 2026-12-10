@@ -60,8 +60,8 @@ describe('useAppStore — bookings CRUD', () => {
     const { result } = renderHook(() => useAppStore())
     const before = result.current.bookings.length
     act(() => result.current.addBooking({
-      type: 'flight', title: 'Test flight', date: '2026-05-15',
-      contextWindow: { start: '2026-05-15T00:00', end: '2026-05-15T23:59' },
+      type: 'flight', title: 'Test flight', date: '2027-06-05',
+      contextWindow: { start: '2027-06-05T00:00:00+09:00', end: '2027-06-05T23:59:00+09:00' },
     }))
     expect(result.current.bookings.length).toBe(before + 1)
     expect(result.current.bookings[0].title).toBe('Test flight')
@@ -96,7 +96,7 @@ describe('useAppStore — other CRUD', () => {
 
   it('adds a budget entry', () => {
     const { result } = renderHook(() => useAppStore())
-    act(() => result.current.addSpend({ amount: 5.50, category: 'Food', note: 'Pad thai', currency: 'THB' }))
+    act(() => result.current.addSpend({ amount: 5.50, category: 'food', note: 'Ramen', currency: 'JPY' }))
     expect(result.current.budget).toHaveLength(1)
     expect(result.current.budget[0].amount).toBe(5.50)
   })

@@ -60,3 +60,18 @@ export function dayNumberAt(now, bookings = []) {
 export function phaseByKey(key) {
   return PHASES.find(p => p.key === key) || PHASES[0]
 }
+
+// UTC offset ('+09:00') of a time zone around a given calendar date.
+function offsetOn(date, timeZone) {
+  const part = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
+    .formatToParts(new Date(date + 'T12:00:00Z'))
+    .find(p => p.type === 'timeZoneName').value // 'GMT+09:00' or 'GMT'
+  return part === 'GMT' ? '+00:00' : part.slice(3)
+}
+
+// [start, end] epoch ms of a trip date in that day's city clock.
+export function dayBounds(date, phaseKey) {
+  const off = offsetOn(date, phaseByKey(phaseKey).tz)
+  const start = Date.parse(`${date}T00:00:00${off}`)
+  return [start, start + 86400000 - 1]
+}

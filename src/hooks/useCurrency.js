@@ -29,7 +29,7 @@ export function useCurrency() {
     try {
       const cached = JSON.parse(localStorage.getItem(CACHE_KEY))
       if (cached && Date.now() - cached.ts < CACHE_TTL_MS) return cached.rates
-    } catch {}
+    } catch { /* unreadable cache: use static rates */ }
     return getStaticRates()
   })
 
