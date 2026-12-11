@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { IconCloudCheck, IconCloudOff } from '@tabler/icons-react'
 import { useTheme } from '../theme/useTheme'
 import { connectSync, syncStatus } from '../sync/startSync'
@@ -9,6 +9,12 @@ export default function SyncRow() {
   const [status, setStatus] = useState(syncStatus)
   const [text, setText] = useState('')
   const [error, setError] = useState(false)
+
+  useEffect(() => {
+    if (!status.on) return
+    const id = setInterval(() => setStatus(syncStatus()), 3000)
+    return () => clearInterval(id)
+  }, [status.on])
 
   if (status.on) {
     const when = status.syncedAt ? new Date(status.syncedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'starting…'

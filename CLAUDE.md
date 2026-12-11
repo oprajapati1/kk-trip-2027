@@ -23,6 +23,9 @@ KK plans in a Claude project on claude.ai whose files live in `../japan-korea/cl
 6. **Re-export her project files.** Run `npm run export-claude-project`. It rewrites `02-itinerary.md` and `03-bookings-todos-packing.md`. If her preferences changed, edit `01-about-kk.md` by hand.
 7. **Tell Om which files changed.** KK replaces those in her project's Context, so the project treats earlier changes as done.
 
+## Sync
+KK's data (to-dos, bookings, budget, journal, packing, rain days) syncs through `/api/state` (Vercel function, `api/`) to the free Upstash Redis `kk-trip-sync` connected in Vercel. Devices join with a link `…/#sync=CODE` or by pasting it in the top card. Only codes whose SHA-256 is in `api/_codes.js` can save. Merging is item by item (`src/sync/engine.js`); add any new persisted data key to `SYNC_KEYS`. The link itself is in the git-ignored `sync-link.local`.
+
 ## Data rules
 - Trip-local dates use `localDateAt` / `dayBounds` from `src/data/trip.js`, never `toISOString` for dates.
 - Booking times are ISO with offsets (`airportIso`, `tripLocalIso`).
