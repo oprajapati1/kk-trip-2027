@@ -4,7 +4,7 @@ import { useAppStore } from '../store/useAppStore'
 
 const fitBounds = vi.fn()
 const flyTo = vi.fn()
-const CITY_OSAKA_OPEN = '2027-06-04'
+const CITY_OSAKA_OPEN = '2027-06-03'
 vi.mock('mapbox-gl', () => {
   class Map {
     addControl() {} on() {} remove() {} setStyle() {} getZoom() { return 5 }
@@ -45,7 +45,7 @@ describe('map', () => {
   })
   it('tapping a city opens her first day there', async () => {
     await renderMap()
-    fireEvent.click(screen.getByLabelText(/^Osaka, 2 nights/))
+    fireEvent.click(screen.getByLabelText(/^Osaka, 3 nights/))
     expect(useAppStore.getState().selectedDay).toBe(CITY_OSAKA_OPEN)
     expect(useAppStore.getState().activePanel).toBe('today')
   })
@@ -53,7 +53,7 @@ describe('map', () => {
     useAppStore.setState({ selectedDay: '2027-05-31' })
     await renderMap()
     expect(screen.getByLabelText(/^Stop 1: Senso-ji/)).toBeInTheDocument()
-    expect(screen.getByLabelText(/^Stop 2: Kappabashi/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Stop 2: Chopstick-making class/)).toBeInTheDocument()
   })
   it('lets Mapbox position every marker (no inline position that would push them off their spot)', async () => {
     useAppStore.setState({ selectedDay: '2027-05-31' })
@@ -101,10 +101,10 @@ describe('map', () => {
     expect(padding.top + padding.bottom).toBeLessThanOrEqual(360 - 100)
   })
   it('tapping a city bubble for the day already open still flies there', async () => {
-    useAppStore.setState({ selectedDay: '2027-06-04' })
+    useAppStore.setState({ selectedDay: '2027-06-03' })
     await renderMap()
     const before = fitBounds.mock.calls.length
-    fireEvent.click(screen.getByLabelText(/^Osaka, 2 nights/))
+    fireEvent.click(screen.getByLabelText(/^Osaka, 3 nights/))
     expect(fitBounds.mock.calls.length).toBeGreaterThan(before)
   })
 })

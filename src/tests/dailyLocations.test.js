@@ -30,8 +30,8 @@ describe('DAILY_LOCATIONS', () => {
   })
 })
 describe('ROUTE_COORDS', () => {
-  it('runs Tokyo → Hakone → Osaka → Jeju → Seoul', () => {
+  it('runs Tokyo → Osaka → Jeju → Seoul', () => {
     const key = k => { const w = PHASES.find(p => p.key === k).weather; return [w.lon, w.lat] }
-    expect(ROUTE_COORDS).toEqual(['tokyo', 'hakone', 'osaka', 'jeju', 'seoul'].map(key))
+    expect(ROUTE_COORDS).toEqual(['tokyo', 'osaka', 'jeju', 'seoul'].map(key))
   })
 })

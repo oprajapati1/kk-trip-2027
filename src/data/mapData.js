@@ -5,7 +5,7 @@ import { DAILY_LOCATIONS } from './dailyLocations'
 
 const TRAVEL_TYPES = new Set(['arrival', 'departure', 'transport'])
 
-const CITY_KEYS = ['tokyo', 'hakone', 'osaka', 'jeju', 'seoul']
+const CITY_KEYS = ['tokyo', 'osaka', 'jeju', 'seoul']
 
 // Below this zoom the map shows city bubbles; at or above it, individual stops.
 export const CITY_ZOOM = 8
@@ -22,16 +22,15 @@ export const CITY_STOPS = CITY_KEYS.map(key => {
   }
 })
 
-// [from, to, mode, label, short map label, min zoom to show it (Tokyo–Hakone is too close at trip zoom)]
+// [from, to, mode, label, short map label, min zoom to show it]
 const LEG_INFO = [
-  ['tokyo', 'hakone', 'train', 'Romancecar · ~80 min', '80 min', 6.5],
-  ['hakone', 'osaka', 'train', 'Bullet train · ~2 h', '2 h', 0],
+  ['tokyo', 'osaka', 'train', 'Bullet train · ~2.5 h', '2.5 h', 0],
   ['osaka', 'jeju', 'flight', 'Flight · ~2 h', '2 h', 0],
   ['jeju', 'seoul', 'flight', 'Flight · ~1 h 10', '1 h 10', 0],
 ]
 
 // Which way each city's bubble sits from its point, so the close-together Japanese cities don't overlap.
-export const CITY_ANCHOR = { tokyo: 'bottom-left', hakone: 'top-left', osaka: 'bottom-right', jeju: 'top-right', seoul: 'bottom' }
+export const CITY_ANCHOR = { tokyo: 'bottom-left', osaka: 'bottom-right', jeju: 'top-right', seoul: 'bottom' }
 
 export const TRAVEL_LEGS = LEG_INFO.map(([from, to, mode, label, short, minZoom]) => {
   const a = CITY_STOPS.find(c => c.key === from).coords

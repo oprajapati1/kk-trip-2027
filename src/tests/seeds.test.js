@@ -5,7 +5,7 @@ import { PACKING } from '../data/packing'
 import { TODO_SEED } from '../store/useAppStore'
 import { phaseAt } from '../data/trip'
 
-const REQUIRED = ['flight-bos-tyo', 'flight-kix-cju', 'flight-cju-gmp', 'flight-icn-bos', 'hotel-tokyo', 'ryokan-hakone', 'hotel-osaka', 'hotel-jeju', 'hotel-seoul', 'shibuya-sky', 'romancecar', 'tea-ceremony', 'jeju-taxi-tour', 'clinic-consult', 'head-spa', 'colour-analysis', 'ounail', 'esim', 'insurance']
+const REQUIRED = ['flight-bos-tyo', 'flight-kix-cju', 'flight-cju-gmp', 'flight-icn-bos', 'hotel-tokyo', 'hotel-osaka', 'hotel-jeju', 'hotel-seoul', 'shibuya-sky', 'jeju-taxi-tour', 'clinic-consult', 'head-spa', 'colour-analysis', 'ounail', 'esim', 'insurance', 'chopstick-class', 'shinkansen', 'uji-matcha']
 
 describe('seeds', () => {
   it('seeds every required booking once', () => { const ids = BOOKING_SEED.map(b => b.id); expect(new Set(ids).size).toBe(ids.length); for (const id of REQUIRED) expect(ids).toContain(id) })

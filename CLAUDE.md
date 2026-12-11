@@ -16,7 +16,8 @@ KK plans in a Claude project on claude.ai whose files live in `../japan-korea/cl
    | Packing | `src/data/packing.js` |
 
    Keep each day at most `load: 3`. Look up addresses, hours and prices the handoff marks "unknown". Anything you can't verify gets "(check before going)".
-3. **Don't overwrite her edits.** Seed changes only reach bookings she hasn't edited in the app (`mergeBookings`: edited seeds win, deleted seeds stay deleted). If the handoff says she already updated a booking in the app, leave its seed alone, or tell Om what she should change by hand.
+3. **Reach her phone.** Her phone keeps its own copy of to-dos and bookings, so seed edits alone don't reach it. When you remove or add seed to-dos or bookings, add a new entry to `PLAN_UPDATES` in `src/data/planUpdates.js` (it runs once on her phone: removed to-dos go unless ticked off, new ones are added, retired bookings go unless she edited them). Never edit an entry that has shipped.
+3b. **Don't overwrite her edits.** Seed changes only reach bookings she hasn't edited in the app (`mergeBookings`: edited seeds win, deleted seeds stay deleted). If the handoff says she already updated a booking in the app, leave its seed alone, or tell Om what she should change by hand.
 4. **Check it.** Run `npx vitest run`, `npm run lint` and `npm run build`, then click through the changed days at 375×812.
 5. **Ship it.** Commit with the Co-Authored-By trailer, then push `main` (this deploys).
 6. **Re-export her project files.** Run `npm run export-claude-project`. It rewrites `02-itinerary.md` and `03-bookings-todos-packing.md`. If her preferences changed, edit `01-about-kk.md` by hand.

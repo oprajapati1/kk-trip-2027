@@ -17,7 +17,7 @@ describe('phaseAt', () => {
   })
   it('switches at local midnight', () => {
     expect(phaseAt(new Date('2027-06-02T23:59:00+09:00')).key).toBe('tokyo')
-    expect(phaseAt(new Date('2027-06-03T00:00:00+09:00')).key).toBe('hakone')
+    expect(phaseAt(new Date('2027-06-03T00:00:00+09:00')).key).toBe('osaka')
     expect(phaseAt(new Date('2027-06-06T23:59:00+09:00')).key).toBe('jeju')
     expect(phaseAt(new Date('2027-06-07T00:00:00+09:00')).key).toBe('seoul')
   })
@@ -52,7 +52,7 @@ describe('useTripNow', () => {
     const { result } = renderHook(() => useTripNow())
     expect(result.current.phase.key).toBe('tokyo')
     act(() => vi.advanceTimersByTime(60_000))
-    expect(result.current.phase.key).toBe('hakone')
+    expect(result.current.phase.key).toBe('osaka')
     expect(result.current.date).toBe('2027-06-03')
     vi.useRealTimers()
   })

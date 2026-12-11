@@ -35,9 +35,9 @@ const HOTEL_TOKYO = pin('hotel-tokyo', 'Hotel base: Shibuya', [139.7016, 35.6580
   bookingId: 'hotel-tokyo',
 })
 const HOTEL_OSAKA = pin('hotel-osaka', 'Hotel base: Namba', [135.5013, 34.6667], 'accommodation', {
-  note: '2 nights. Walkable to Dotonbori, Kuromon and the Rapi:t airport train.',
+  note: '3 nights. Walkable to Dotonbori, Kuromon and the Rapi:t airport train.',
   practical: 'Shin-Osaka → Midosuji subway to Namba (~15 min).',
-  tips: 'Ask the Tokyo hotel to forward your big bag here (takkyubin, arrives next day).',
+  tips: 'Your big bag arrives here from the Tokyo hotel (sent Jun 2 by takkyubin, next-day delivery). Check it’s at the desk when you drop your day bag.',
   bookingId: 'hotel-osaka',
 })
 const HOTEL_SEOUL = pin('hotel-seoul', 'Hotel base: Myeongdong', [126.9850, 37.5636], 'accommodation', {
@@ -140,13 +140,13 @@ export const DAILY_LOCATIONS = [
     ],
   },
   {
-    date: '2027-05-31', dayNum: 5, label: 'Senso-ji, Kappabashi, Ginza', phase: 'tokyo', load: 3,
+    date: '2027-05-31', dayNum: 5, label: 'Senso-ji, chopstick class, Kappabashi', phase: 'tokyo', load: 3,
     blocks: {
-      morning: 'Senso-ji before 9:30, temple first while it’s calm. Ginza line from Shibuya (~30 min).',
-      afternoon: 'Walk 10 min to Kappabashi kitchen street (Monday, so shops are open), then coffee in Kuramae.',
-      evening: 'Ginza line to Ginza: Loft for cute stuff, then a rooftop or cocktail bar.',
+      morning: 'Senso-ji early, around 8:00, while it’s calm (Ginza line from Shibuya, ~30 min). Then make your own chopsticks at a class nearby (a slot after ~10:00).',
+      afternoon: 'Walk to Kappabashi kitchen street (Monday, so shops are open), then coffee in Kuramae.',
+      evening: 'Back to Shibuya for an easy night. Ginza moved to Wed Jun 2.',
     },
-    rainPlan: 'Senso-ji is fine with an umbrella and Nakamise is half covered. Swap the Kappabashi walk for Ginza’s indoor shops: Itoya (stationery, 12 floors), Mitsukoshi’s food hall and Ginza Six, then a cocktail bar as planned.',
+    rainPlan: 'Senso-ji is fine with an umbrella and Nakamise is half covered. The chopstick class is indoors, Kappabashi is shop-to-shop, and Kuramae’s cafes make a good place to wait out a downpour.',
     pins: [
       pin('sensoji', 'Senso-ji', [139.7967, 35.7148], 'temple', {
         note: 'Tokyo’s oldest temple, with the huge red Kaminarimon gate.',
@@ -154,6 +154,14 @@ export const DAILY_LOCATIONS = [
         practical: 'Ginza line from Shibuya to Asakusa, exit 1 (~30 min).',
         hours: 'Grounds always open; main hall 6:00–17:00',
         tips: 'Draw an omikuji fortune (¥100). If it’s bad, tie it to the rack and leave it there.',
+      }),
+      pin('chopsticks', 'Chopstick-making class, Asakusa', [139.7945, 35.7120], 'activity', {
+        note: 'Make your own pair of chopsticks with an English-speaking teacher. Engraving or nicer wood costs extra.',
+        cost: '~¥1,000–2,500, extras more (check before going)',
+        practical: 'Several studios are a few minutes’ walk from Senso-ji; studio not picked yet.',
+        hours: 'Slot times vary; pick one after ~10:00 (check before going)',
+        tips: 'Many listings have free cancellation, so booking early is low risk.',
+        bookingId: 'chopstick-class',
       }),
       pin('kappa', 'Kappabashi kitchen street', [139.7880, 35.7130], 'shopping', {
         note: 'Knives, ceramics, chopsticks and the famous fake food.',
@@ -163,27 +171,28 @@ export const DAILY_LOCATIONS = [
         tips: 'Kama-Asa and Kamata for knives; they can engrave your name. Tax-free over ¥5,000 with passport.',
       }),
       pin('kuramae', 'Kuramae cafes', [139.7905, 35.7035], 'cafe', {
-        note: 'Quiet, design-y cafes and stationery shops.',
+        note: 'Quiet, design-y cafes, small roasters and stationery shops.',
         practical: '15 min walk south from Kappabashi, or Toei Asakusa line one stop.',
         tips: 'Kakimori lets you build your own notebook (check before going).',
-      }),
-      pin('ginza', 'Ginza Loft + rooftops', [139.7671, 35.6717], 'shopping', {
-        note: 'Loft for stationery and cute stuff, then a rooftop drink.',
-        practical: 'Ginza line from Asakusa or Tawaramachi to Ginza (~20 min).',
-        hours: 'Loft ~11:00–21:00',
-        tips: 'Ginza Six’s rooftop garden is free and open until late (check before going).',
       }),
     ],
   },
   {
-    date: '2027-06-01', dayNum: 6, label: 'Koenji thrift + Shinjuku night', phase: 'tokyo', load: 2,
+    date: '2027-06-01', dayNum: 6, label: 'Shinjuku resale, Koenji thrift, Shinjuku night', phase: 'tokyo', load: 3,
     blocks: {
-      morning: 'Slow morning, recharge. Laundry if you need it.',
+      morning: 'Slow morning, recharge. Late morning, browse the designer resale shops around Shinjuku 3-chome once they open (~11:00).',
       afternoon: 'JR Chuo line to Koenji (~15 min from Shinjuku). Vintage crawl from 1 PM.',
       evening: 'Back to Shinjuku: Omoide Yokocho yakitori, then bar-hop in Golden Gai.',
     },
-    rainPlan: 'Koenji’s main streets are covered shopping arcades (Pal and Look), so keep the plan. In Shinjuku, Omoide Yokocho is covered too; if it’s pouring, swap Golden Gai for a hotel bar or the Isetan food hall.',
+    rainPlan: 'The resale shops are indoors and Koenji’s main streets are covered arcades (Pal and Look), so keep the plan. In Shinjuku, Omoide Yokocho is covered too; if it’s pouring, swap Golden Gai for a hotel bar or the Isetan food hall.',
     pins: [
+      pin('shinjuku-resale', 'Shinjuku designer resale', [139.7046, 35.6915], 'shopping', {
+        note: 'An area to wander for pre-owned designer bags: big resale stores and smaller dealers around Shinjuku 3-chome and the east exit.',
+        cost: 'Bags from ~¥30,000; prices vary a lot by condition',
+        practical: 'Shinjuku Station east exit or Shinjuku-sanchome Station, 5 min walk.',
+        hours: 'Most open ~11:00 (check before going)',
+        tips: 'Look at the condition rank (S/A/B) on the tag, ask to see the bag out of the case, and bring your passport for tax-free. Komehyo and Daikokuya are big names here (check before going).',
+      }),
       pin('koenji', 'Koenji', [139.6496, 35.7054], 'shopping', {
         note: 'Tokyo’s best vintage and thrift, cheaper than Shimokitazawa.',
         cost: '¥500–5,000 per piece',
@@ -208,13 +217,13 @@ export const DAILY_LOCATIONS = [
     ],
   },
   {
-    date: '2027-06-02', dayNum: 7, label: 'Big shopping day', phase: 'tokyo', load: 3,
+    date: '2027-06-02', dayNum: 7, label: 'Harajuku, Omotesando denim, Ginza night', phase: 'tokyo', load: 3,
     blocks: {
-      morning: '@cosme Tokyo for beauty, then the denim shops around Omotesando.',
-      afternoon: 'Shibuya PARCO and Loft. Buy the extra bag today.',
-      evening: 'Don Quijote late, then pack. Ask the front desk to send the big bag to the Osaka hotel (arrives Jun 4).',
+      morning: 'Before heading out, ask the front desk to send your big bag to the Osaka hotel (it should arrive Jun 3). Then @cosme Tokyo and the designer resale shops around Harajuku.',
+      afternoon: 'Omotesando and Aoyama for Japanese denim, cafes in between. Buy the extra bag for the trip home today.',
+      evening: 'Ginza line to Ginza: resale and vintage-designer shops, Loft for cute stuff, then a rooftop or cocktail bar. Don Quijote late if you still have energy.',
     },
-    rainPlan: 'Today is already indoor. Use the covered Harajuku–Omotesando passages and taxis between stores, and the underground walkways inside Shibuya Station.',
+    rainPlan: 'Today is already mostly indoors. Use the covered Harajuku–Omotesando passages and taxis between stores; in Ginza, Itoya (stationery, 12 floors), Mitsukoshi’s food hall and Ginza Six are all indoors.',
     pins: [
       pin('cosme', '@cosme Tokyo', [139.7029, 35.6705], 'beauty', {
         note: 'The big Japanese beauty flagship, ranked by real reviews.',
@@ -222,81 +231,43 @@ export const DAILY_LOCATIONS = [
         hours: '~11:00–21:00 (check before going)',
         tips: 'Tax-free over ¥5,000 with passport. The ranking shelves are the best shortcut.',
       }),
-      pin('denim', 'Omotesando denim shops', [139.7125, 35.6655], 'shopping', {
-        note: 'Japanese denim brands cluster around Aoyama and Omotesando.',
+      pin('harajuku-resale', 'Harajuku designer resale', [139.7065, 35.6690], 'shopping', {
+        note: 'An area to wander for vintage designer bags and curated resale, around Cat Street and the Jingumae back streets.',
+        practical: '5–10 min walk from @cosme into the back streets of Jingumae.',
+        hours: 'Most open ~11:00–12:00 (check before going)',
+        tips: 'Curated boutiques cost more than the big chains but pick better pieces. Compare with what you saw in Shinjuku before buying.',
+      }),
+      pin('denim', 'Omotesando + Aoyama denim', [139.7125, 35.6655], 'shopping', {
+        note: 'Japanese denim brands cluster around Aoyama and Omotesando. Ask for women’s cuts; several brands do flattering high-rise fits.',
         cost: 'Jeans ¥20,000+',
-        practical: '10 min walk down Omotesando from @cosme.',
+        practical: '10 min walk down Omotesando from Harajuku.',
         tips: 'Ask for free hemming; many shops do it the same day.',
       }),
-      pin('parco', 'Shibuya PARCO + Loft', [139.6986, 35.6620], 'shopping', {
-        note: 'Fashion floors and Nintendo/Pokémon, plus Loft for stationery and gadgets.',
-        practical: 'Back to Shibuya: 10 min walk from the station.',
-        hours: '~10:00–21:00',
-        tips: 'Pick up the extra suitcase or bag here for the trip home.',
-      }),
-      pin('donki', 'Don Quijote Shibuya', [139.6985, 35.6610], 'shopping', {
-        note: 'Huge discount store: snacks, beauty, everything. Open very late.',
-        practical: 'Mega Don Quijote, 5 min from PARCO.',
-        hours: 'Open 24 h (check before going)',
-        tips: 'Tax-free counter on the ground floor with passport. Go late; it’s calmer.',
+      pin('ginza', 'Ginza resale, Loft + rooftops', [139.7671, 35.6717], 'shopping', {
+        note: 'Resale and vintage-designer shops, Loft for stationery and cute stuff, then a rooftop drink.',
+        practical: 'Ginza line from Omotesando to Ginza (~15 min).',
+        hours: 'Loft ~11:00–21:00',
+        tips: 'Ginza Six’s rooftop garden is free and open until late (check before going). Don Quijote Ginza is open late for a last haul.',
       }),
     ],
   },
 
-  // ── Hakone ────────────────────────────────────────────────────────
+  // ── Osaka (+ Uji, Kyoto) ──────────────────────────────────────────
   {
-    date: '2027-06-03', dayNum: 8, label: 'Hakone: lake, red torii, onsen', phase: 'hakone', load: 2,
+    date: '2027-06-03', dayNum: 8, label: 'Bullet train to Osaka, Kuromon, Dotonbori', phase: 'osaka', load: 3,
     blocks: {
-      morning: 'Overnight bag only. Romancecar from Shinjuku ~10 AM to Hakone-Yumoto (~80 min).',
-      afternoon: 'Hakone loop on the Free Pass: mountain train, ropeway over Owakudani, boat across Lake Ashi to the shrine’s red torii.',
-      evening: 'Ryokan with a private onsen bath and a big kaiseki dinner.',
-    },
-    rainPlan: 'The ropeway stops in strong wind or lightning. Ride the mountain train to Gora and spend the afternoon at the Hakone Open-Air Museum (indoor Picasso pavilion) or the Pola Museum of Art, then check in early and enjoy the private bath.',
-    pins: [
-      pin('yumoto', 'Hakone-Yumoto', [139.1046, 35.2324], 'transport', {
-        note: 'Romancecar terminus and the start of the Hakone loop.',
-        cost: '¥2,470 Romancecar (fare part covered by the Free Pass)',
-        practical: 'Odakyu Romancecar from Shinjuku, all seats reserved. Book on e-Romancecar.',
-        tips: 'Buy the Hakone Free Pass at Shinjuku; it covers the mountain train, ropeway, boat and buses.',
-        bookingId: 'romancecar',
-      }),
-      pin('owaku', 'Owakudani', [139.0213, 35.2447], 'nature', {
-        note: 'Steaming volcanic valley, reached by ropeway.',
-        cost: 'Black egg ~¥500 for 5',
-        practical: 'Mountain train to Gora → cable car to Sounzan → Hakone Ropeway (covered by the Free Pass).',
-        hours: 'Ropeway ~9:00–16:45',
-        tips: 'The ropeway shuts in strong wind or high volcanic gas; check hakonenavi.jp that morning.',
-      }),
-      pin('shrine', 'Hakone Shrine lake torii', [139.0256, 35.2053], 'temple', {
-        note: 'The red gate standing in Lake Ashi: the big red arch.',
-        cost: 'Free',
-        practical: 'Ropeway down to Togendai, sightseeing boat across Lake Ashi to Moto-Hakone, 10 min walk.',
-        tips: 'There’s a queue for the photo at the gate; go early or shoot it from the boat.',
-      }),
-      pin('ryokan-hakone', 'Ryokan near Gora', [139.0475, 35.2490], 'accommodation', {
-        note: 'One night with a private open-air bath, so tattoos are no issue.',
-        practical: 'Bus back from Moto-Hakone to Gora on the Free Pass, or a taxi (~25 min).',
-        tips: 'Gora Hanaougi: every room has a private open-air bath. Gora Kansuiro is listed as tattoo-friendly. Confirm the tattoo policy when booking (check before going).',
-        bookingId: 'ryokan-hakone',
-      }),
-    ],
-  },
-
-  // ── Osaka (+ Kyoto) ───────────────────────────────────────────────
-  {
-    date: '2027-06-04', dayNum: 9, label: 'Onsen morning, on to Osaka', phase: 'osaka', load: 2,
-    blocks: {
-      morning: 'Morning soak and breakfast. Look for Fuji; hazy days are common in June.',
-      afternoon: 'Hakone Tozan train to Odawara, bullet train to Shin-Osaka (~2 h), subway to Namba. Pick up the forwarded bag, then graze Kuromon Market.',
+      morning: 'Check out in Shibuya. Yamanote line to Shinagawa (~12 min), bullet train to Shin-Osaka (~2.5 h), Midosuji subway to Namba (~15 min). Drop bags at the hotel.',
+      afternoon: 'Graze Kuromon Market before the stalls wind down (~17:00), then wander Shinsaibashi and Minamihorie for vintage and resale.',
       evening: 'Dotonbori street food and Hozenji Yokocho.',
     },
     rainPlan: 'Kuromon is a covered market. After it, walk the covered Shinsaibashi-suji arcade or explore Namba Parks, then Dotonbori under an umbrella; Hozenji Yokocho is at its moodiest in rain.',
     pins: [
-      pin('odawara', 'Odawara Station', [139.1553, 35.2564], 'transport', {
-        note: 'Change here for the Tokaido Shinkansen to Osaka.',
-        cost: 'Shinkansen ~¥14,000',
-        practical: 'Hakone Tozan line from Hakone-Yumoto (~15 min, on the Free Pass). Take a Hikari to Shin-Osaka.',
-        tips: 'Sit on the right side (seat E) for Fuji views on a clear day.',
+      pin('shinagawa', 'Shinagawa → Shin-Osaka bullet train', [139.7387, 35.6285], 'transport', {
+        note: 'Tokaido Shinkansen. Every Nozomi stops at Shinagawa, which is closer to Shibuya than Tokyo Station.',
+        cost: '~¥14,000–15,000 reserved seat (check before going)',
+        practical: 'Yamanote line from Shibuya to Shinagawa (~12 min). From Shin-Osaka, Midosuji subway to Namba (~15 min).',
+        tips: 'Your big bag was sent ahead, so you only carry a day bag. Grab an ekiben (train bento) at the station.',
+        bookingId: 'shinkansen',
       }),
       HOTEL_OSAKA,
       pin('kuromon', 'Kuromon Market', [135.5063, 34.6655], 'food', {
@@ -305,6 +276,12 @@ export const DAILY_LOCATIONS = [
         practical: '5 min walk from Nippombashi Station, or 10 min from Namba.',
         hours: 'Stalls wind down by ~17:00',
         tips: 'Lots of seafood stalls; stick to wagyu, fruit and tamagoyaki.',
+      }),
+      pin('minamihorie', 'Shinsaibashi + Minamihorie', [135.4955, 34.6735], 'shopping', {
+        note: 'An area to wander: the covered Shinsaibashi-suji arcade, then the calmer Minamihorie and Orange Street side streets for vintage, resale and small boutiques.',
+        practical: '10–15 min walk north-west from Kuromon or Namba.',
+        hours: 'Most shops ~11:00–20:00 (check before going)',
+        tips: 'Osaka resale prices can be lower than Tokyo’s, so this is a good place to compare purses.',
       }),
       pin('doton', 'Dotonbori', [135.5023, 34.6687], 'food', {
         note: 'Neon canal and street food. The Glico sign is here.',
@@ -321,13 +298,44 @@ export const DAILY_LOCATIONS = [
     ],
   },
   {
-    date: '2027-06-05', dayNum: 10, label: 'Kyoto day trip', phase: 'osaka', load: 3,
+    date: '2027-06-04', dayNum: 9, label: 'Uji: hydrangeas and matcha', phase: 'osaka', load: 3,
     blocks: {
-      morning: 'Early start: train to Arashiyama (~45–60 min) to be at the bamboo grove by 8:30.',
-      afternoon: 'Train to Gion for a small-group tea ceremony, then back to Osaka for a rest.',
-      evening: 'Shinsekai kushikatsu, then Ura-Namba bars.',
+      morning: 'Train to Uji (~70–80 min). Mimurotoji’s hydrangea garden, early.',
+      afternoon: 'A matcha tasting or tea house in Uji town near Byodoin, plus lunch.',
+      evening: 'Back to Osaka for kushikatsu in Shinsekai.',
     },
-    rainPlan: 'Arashiyama is slippery and grey in heavy rain. Go straight to Nishiki Market (covered) and the Teramachi arcades, keep the tea ceremony (indoors), then Shinsekai and Ura-Namba as planned.',
+    rainPlan: 'Hydrangeas look their best in the rain, so bring an umbrella and keep the plan. The matcha experience is indoors, and Shinsekai in the evening as planned.',
+    pins: [
+      pin('mimurotoji', 'Mimurotoji hydrangea garden', [135.8217, 34.8947], 'temple', {
+        note: 'A temple famous for its hydrangea garden. Early June is the start of the season, so some may not be fully out yet.',
+        cost: '~¥1,000 (check before going)',
+        practical: 'Midosuji subway to Yodoyabashi, Keihan line to Chushojima, Keihan Uji line to Mimurodo, then ~15 min walk (check before going).',
+        hours: 'Garden ~8:30–16:00 in season (check mimurotoji.com in late May)',
+        tips: 'The 2026 season ran May 31 – Jul 5; peak is usually mid-June to early July. The evening light-ups are weekends later in June, so you’ll miss them.',
+      }),
+      pin('uji-matcha', 'Uji matcha experience', [135.8077, 34.8893], 'cafe', {
+        note: 'Matcha tasting or a tea-house visit in the town famous for Japanese tea. Venue not picked yet: Taihoan and Tsuen Tea are on your list.',
+        cost: 'Unknown until you pick a venue (check before going)',
+        practical: 'One stop back on the Keihan Uji line to Uji, or a 20 min walk; tea houses cluster near Byodoin.',
+        tips: 'June is just after the first-harvest (shincha) season, so fresh tea is in the shops, but there’s no tea picking.',
+        bookingId: 'uji-matcha',
+      }),
+      pin('shinsekai', 'Shinsekai', [135.5063, 34.6525], 'food', {
+        note: 'Retro district under Tsutenkaku tower. Home of kushikatsu (fried skewers).',
+        cost: '¥1,500–3,000',
+        practical: 'Midosuji subway from Namba to Dobutsuen-mae (2 stops).',
+        tips: 'No double-dipping in the shared sauce!',
+      }),
+    ],
+  },
+  {
+    date: '2027-06-05', dayNum: 10, label: 'Bamboo grove, then Nakazakicho', phase: 'osaka', load: 3,
+    blocks: {
+      morning: 'Early train to Arashiyama (~45–60 min) to be at the bamboo grove by 8:30; Saturday crowds build fast.',
+      afternoon: 'Back to Osaka by early afternoon: Nakazakicho’s vintage shops and hidden cafes.',
+      evening: 'Ura-Namba bars.',
+    },
+    rainPlan: 'If it’s pouring, skip Arashiyama (slippery and grey in heavy rain). Spend the day in Nakazakicho’s cafes and indoor vintage shops instead, then Ura-Namba as planned.',
     pins: [
       pin('arash', 'Arashiyama bamboo grove', [135.6717, 35.0170], 'nature', {
         note: 'The famous bamboo path. Quiet only early in the morning.',
@@ -336,18 +344,11 @@ export const DAILY_LOCATIONS = [
         hours: 'Always open; best before 9:00',
         tips: 'Walk to the Okochi Sanso garden end; most people turn back halfway.',
       }),
-      pin('tea', 'Tea ceremony, Gion', [135.7785, 35.0000], 'activity', {
-        note: 'Small-group matcha ceremony with a sweet.',
-        cost: '~¥4,000–7,000',
-        practical: 'JR/Keifuku to central Kyoto, then bus or taxi to Gion (~40 min from Arashiyama).',
-        tips: 'Book ahead. Wear socks; you’ll take your shoes off.',
-        bookingId: 'tea-ceremony',
-      }),
-      pin('shinsekai', 'Shinsekai', [135.5063, 34.6525], 'food', {
-        note: 'Retro district under Tsutenkaku tower. Home of kushikatsu (fried skewers).',
-        cost: '¥1,500–3,000',
-        practical: 'Midosuji subway from Namba to Dobutsuen-mae (2 stops).',
-        tips: 'No double-dipping in the shared sauce!',
+      pin('nakazakicho', 'Nakazakicho', [135.5063, 34.7080], 'cafe', {
+        note: 'Artsy old neighbourhood of wooden houses turned into vintage boutiques and hidden cafes, just east of Umeda.',
+        practical: 'Tanimachi subway line to Nakazakicho Station, or a 10 min walk east from Umeda (check before going).',
+        hours: 'Many shops open from ~12:00; some close on weekdays (check before going)',
+        tips: 'Wander the narrow lanes rather than hunting one shop; the best cafes have no big signs.',
       }),
       pin('ura', 'Ura-Namba', [135.5060, 34.6640], 'party', {
         note: 'Back-street bars and standing izakaya behind Namba Station.',

@@ -8,19 +8,20 @@ export const TODO_SEED = [
   // Colour analysis books up months ahead
   { id: 'book-colour-analysis', text: 'Book Hybrid Rainbow Studio colour analysis (Thu Jun 10)', category: 'booking', urgent: true, dueDate: '2027-03-15' },
   // Stays
-  { id: 'book-ryokan', text: 'Book Hakone ryokan with a private bath (Jun 3, confirm tattoo policy)', category: 'booking', urgent: false, dueDate: '2027-03-31' },
   { id: 'book-hotel-tokyo', text: 'Book Tokyo hotel in Shibuya (5 nights from May 29, or 6 from May 28)', category: 'booking', urgent: false, dueDate: '2027-03-31' },
-  { id: 'book-hotel-osaka', text: 'Book Osaka hotel in Namba (Jun 4–6)', category: 'booking', urgent: false, dueDate: '2027-03-31' },
+  { id: 'book-hotel-osaka', text: 'Book Osaka hotel in Namba (Jun 3–6, 3 nights)', category: 'booking', urgent: false, dueDate: '2027-03-31' },
   { id: 'book-hotel-jeju', text: 'Book Jeju hotel near Seongsan (Jun 6)', category: 'booking', urgent: false, dueDate: '2027-03-31' },
   { id: 'book-hotel-seoul', text: 'Book Seoul hotel in Myeongdong (Jun 7–12)', category: 'booking', urgent: false, dueDate: '2027-03-31' },
   // About a month out
-  { id: 'book-tea', text: 'Book tea ceremony in Gion (Sat Jun 5, afternoon)', category: 'booking', urgent: false, dueDate: '2027-05-01' },
+  { id: 'book-chopsticks', text: 'Book a chopstick-making class in Asakusa (Mon May 31, after ~10:00)', category: 'booking', urgent: false, dueDate: '2027-05-01' },
+  { id: 'book-uji-matcha', text: 'Pick and book an Uji matcha experience near Byodoin (Fri Jun 4)', category: 'booking', urgent: false, dueDate: '2027-05-01' },
   { id: 'book-clinic', text: 'Book Daybeau Clinic consultation (Tue Jun 8, morning)', category: 'booking', urgent: false, dueDate: '2027-05-01' },
   { id: 'book-head-spa', text: 'Book Moclock head spa (Tue Jun 8, after the clinic)', category: 'booking', urgent: false, dueDate: '2027-05-01' },
   { id: 'book-ounail', text: 'Book OU Nail on KakaoTalk, ID OUNAIL (Fri Jun 11)', category: 'booking', urgent: false, dueDate: '2027-05-01' },
   { id: 'book-shibuya-sky', text: 'Book Shibuya Sky sunset slot (opens ~11 AM Boston time, 14 days before May 29)', category: 'booking', urgent: true, dueDate: '2027-05-14' },
   // Last two weeks
-  { id: 'book-romancecar', text: 'Reserve Romancecar seat Shinjuku → Hakone (Jun 3, ~10 AM)', category: 'booking', urgent: false, dueDate: '2027-05-20' },
+  { id: 'book-shinkansen', text: 'Book bullet train Shinagawa → Shin-Osaka (Thu Jun 3, morning)', category: 'booking', urgent: false, dueDate: '2027-05-20' },
+  { id: 'check-mimurotoji', text: 'Check mimurotoji.com for 2027 hydrangea garden dates and hours', category: 'admin', urgent: false, dueDate: '2027-05-25' },
   { id: 'book-jeju-driver', text: 'Arrange Jeju taxi or driver for Jun 6–7 (or plan on Kakao T)', category: 'booking', urgent: false, dueDate: '2027-05-20' },
   { id: 'esim', text: 'Buy an eSIM covering Japan and Korea', category: 'gear', urgent: false, dueDate: '2027-05-20' },
   { id: 'insurance', text: 'Buy travel insurance', category: 'admin', urgent: false, dueDate: '2027-05-20' },

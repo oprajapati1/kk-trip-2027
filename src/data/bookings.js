@@ -70,18 +70,13 @@ export const BOOKING_SEED = [
   // ── Stays ─────────────────────────────────────────────
   {
     id: 'hotel-tokyo', type: 'hotel', title: 'Tokyo hotel (Shibuya)', date: { start: '2027-05-29', end: '2027-06-03' }, ...tbd,
-    details: { notes: '5 nights. Add Fri May 28 if your flight lands that night. Ask about forwarding a bag to Osaka on Jun 2.' },
+    details: { notes: '5 nights, check out Thu Jun 3. Add Fri May 28 if your flight lands that night. On the morning of Jun 2, ask the desk to send your big bag to the Osaka hotel (takkyubin).' },
     contextWindow: { start: '2027-05-28T15:00:00+09:00', end: '2027-06-03T11:00:00+09:00' },
   },
   {
-    id: 'ryokan-hakone', type: 'hotel', title: 'Hakone ryokan (private bath)', date: { start: '2027-06-03', end: '2027-06-04' }, ...tbd,
-    details: { notes: 'Room with a private open-air bath (tattoos). Gora Hanaougi or Gora Kansuiro; confirm tattoo policy. Dinner + breakfast included.' },
-    contextWindow: { start: '2027-06-03T12:00:00+09:00', end: '2027-06-04T11:00:00+09:00' },
-  },
-  {
-    id: 'hotel-osaka', type: 'hotel', title: 'Osaka hotel (Namba)', date: { start: '2027-06-04', end: '2027-06-06' }, ...tbd,
-    details: { notes: '2 nights. Your forwarded bag arrives here Jun 4.' },
-    contextWindow: { start: '2027-06-04T12:00:00+09:00', end: '2027-06-06T10:00:00+09:00' },
+    id: 'hotel-osaka', type: 'hotel', title: 'Osaka hotel (Namba)', date: { start: '2027-06-03', end: '2027-06-06' }, ...tbd,
+    details: { notes: '3 nights, your Kansai base (Uji Jun 4, Arashiyama Jun 5). Your big bag arrives here from Tokyo on Jun 3.' },
+    contextWindow: { start: '2027-06-03T12:00:00+09:00', end: '2027-06-06T10:00:00+09:00' },
   },
   {
     id: 'hotel-jeju', type: 'hotel', title: 'Jeju hotel (Seongsan)', date: { start: '2027-06-06', end: '2027-06-07' }, ...tbd,
@@ -101,14 +96,19 @@ export const BOOKING_SEED = [
     contextWindow: { start: '2027-05-29T15:00:00+09:00', end: '2027-05-29T21:00:00+09:00' },
   },
   {
-    id: 'romancecar', type: 'transport', title: 'Romancecar Shinjuku → Hakone', date: '2027-06-03', ...tbd,
-    details: { notes: '~10 AM, all seats reserved (e-Romancecar). Buy the Hakone Free Pass too.' },
-    contextWindow: { start: '2027-06-03T07:00:00+09:00', end: '2027-06-03T12:00:00+09:00' },
+    id: 'chopstick-class', type: 'activity', title: 'Chopstick-making class, Asakusa', date: '2027-05-31', ...tbd,
+    details: { notes: 'Near Senso-ji, slot after ~10:00. Studio not picked yet; many have free cancellation.' },
+    contextWindow: { start: '2027-05-31T07:00:00+09:00', end: '2027-05-31T14:00:00+09:00' },
   },
   {
-    id: 'tea-ceremony', type: 'activity', title: 'Tea ceremony, Gion', date: '2027-06-05', ...tbd,
-    details: { notes: 'Small-group, early afternoon after Arashiyama.' },
-    contextWindow: { start: '2027-06-05T10:00:00+09:00', end: '2027-06-05T16:00:00+09:00' },
+    id: 'shinkansen', type: 'transport', title: 'Bullet train Shinagawa → Shin-Osaka', date: '2027-06-03', ...tbd,
+    details: { notes: 'Tokaido Shinkansen (Nozomi), morning, ~2.5 h. Reserved seat. Big bag already sent ahead.' },
+    contextWindow: { start: '2027-06-03T07:00:00+09:00', end: '2027-06-03T14:00:00+09:00' },
+  },
+  {
+    id: 'uji-matcha', type: 'activity', title: 'Uji matcha experience', date: '2027-06-04', ...tbd,
+    details: { notes: 'Near Byodoin, after Mimurotoji. Venue not picked yet (Taihoan or Tsuen Tea were ideas).' },
+    contextWindow: { start: '2027-06-04T09:00:00+09:00', end: '2027-06-04T16:00:00+09:00' },
   },
   {
     id: 'jeju-taxi-tour', type: 'transport', title: 'Jeju taxi or driver (both days)', date: { start: '2027-06-06', end: '2027-06-07' }, ...tbd,

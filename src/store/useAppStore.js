@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { BOOKING_SEED } from '../data/bookings'
 import { TODO_SEED } from '../data/todos'
 import { localDateAt } from '../data/trip'
+import { applyPlanUpdates, RETIRED_BOOKING_IDS, ALL_PLAN_UPDATE_IDS } from '../data/planUpdates'
 
 // Default todos seeded on first run. Open items only — completed/booked items removed
 // as state advances. After first run the array is fully user-owned via CRUD actions.
@@ -34,7 +35,9 @@ export function mergeBookings(persisted, deletedSeedIds = []) {
     .map(b => { const p = persistedById.get(b.id); return p && p.edited ? p : b })
   const seedIds = new Set(BOOKING_SEED.map(b => b.id))
   for (const b of persistedArr) {
-    if (!seedIds.has(b.id)) merged.push(b)
+    // A seed booking removed from the plan stays only if she edited it (she may have booked it).
+    if (seedIds.has(b.id) || (RETIRED_BOOKING_IDS.has(b.id) && !b.edited)) continue
+    merged.push(b)
   }
   return merged
 }
@@ -49,6 +52,7 @@ export const useAppStore = create(
       journal: [],
       bookings: mergeBookings([]),
       deletedSeedIds: [],
+      appliedPlanUpdates: ALL_PLAN_UPDATE_IDS,
       rainDays: {},
       themeMode: 'auto',
       setThemeMode: (themeMode) => set({ themeMode }),
@@ -179,12 +183,17 @@ export const useAppStore = create(
         rainDays: s.rainDays,
         themeMode: s.themeMode,
         deletedSeedIds: s.deletedSeedIds,
+        appliedPlanUpdates: s.appliedPlanUpdates,
       }),
       onRehydrateStorage: () => (state) => {
         if (!state) return
         if (!Array.isArray(state.todos)) {
           state.todos = seedTodos()
+          state.appliedPlanUpdates = ALL_PLAN_UPDATE_IDS
         }
+        const { todos, applied } = applyPlanUpdates(state.todos, Array.isArray(state.appliedPlanUpdates) ? state.appliedPlanUpdates : [])
+        state.todos = todos
+        state.appliedPlanUpdates = applied
         if (!Array.isArray(state.deletedSeedIds)) state.deletedSeedIds = []
         state.bookings = mergeBookings(state.bookings, state.deletedSeedIds)
         if (!state.rainDays || typeof state.rainDays !== 'object') state.rainDays = {}

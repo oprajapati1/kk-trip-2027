@@ -5,11 +5,10 @@ import { DAILY_LOCATIONS } from '../data/dailyLocations'
 const day = date => DAILY_LOCATIONS.find(d => d.date === date)
 
 describe('CITY_STOPS', () => {
-  it('lists the five cities in trip order with nights and first day', () => {
+  it('lists the four cities in trip order with nights and first day', () => {
     expect(CITY_STOPS.map(c => [c.key, c.nights, c.firstDate])).toEqual([
       ['tokyo', 5, '2027-05-29'],
-      ['hakone', 1, '2027-06-03'],
-      ['osaka', 2, '2027-06-04'],
+      ['osaka', 3, '2027-06-03'],
       ['jeju', 1, '2027-06-06'],
       ['seoul', 5, '2027-06-07'],
     ])
@@ -26,8 +25,7 @@ describe('CITY_STOPS', () => {
 describe('TRAVEL_LEGS', () => {
   it('labels how she gets between each pair of cities', () => {
     expect(TRAVEL_LEGS.map(l => [l.from, l.to, l.mode, l.label])).toEqual([
-      ['tokyo', 'hakone', 'train', 'Romancecar · ~80 min'],
-      ['hakone', 'osaka', 'train', 'Bullet train · ~2 h'],
+      ['tokyo', 'osaka', 'train', 'Bullet train · ~2.5 h'],
       ['osaka', 'jeju', 'flight', 'Flight · ~2 h'],
       ['jeju', 'seoul', 'flight', 'Flight · ~1 h 10'],
     ])
@@ -62,15 +60,15 @@ describe('map layout', () => {
   it('gives every city a bubble direction and every leg a short label', async () => {
     const { CITY_ANCHOR } = await import('../data/mapData')
     for (const c of CITY_STOPS) expect(CITY_ANCHOR[c.key]).toBeTruthy()
-    expect(TRAVEL_LEGS.map(l => l.short)).toEqual(['80 min', '2 h', '2 h', '1 h 10'])
-    expect(TRAVEL_LEGS[0].minZoom).toBeGreaterThan(5)
+    expect(TRAVEL_LEGS.map(l => l.short)).toEqual(['2.5 h', '2 h', '1 h 10'])
+    expect(TRAVEL_LEGS.every(l => l.minZoom === 0)).toBe(true)
   })
 })
 
 describe('where a city bubble takes her', () => {
   it('opens the first day actually spent in the city, skipping arrival days', () => {
     expect(Object.fromEntries(CITY_STOPS.map(c => [c.key, c.openDate]))).toEqual({
-      tokyo: '2027-05-29', hakone: '2027-06-03', osaka: '2027-06-04', jeju: '2027-06-06', seoul: '2027-06-08',
+      tokyo: '2027-05-29', osaka: '2027-06-03', jeju: '2027-06-06', seoul: '2027-06-08',
     })
   })
 })
