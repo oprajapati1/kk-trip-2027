@@ -11,18 +11,45 @@ function readMeta() {
 }
 function writeMeta(m) { localStorage.setItem(META_KEY, JSON.stringify(m)) }
 
+// The code from a pasted sync link (or the bare code), or null.
+export function parseSyncCode(text) {
+  const t = String(text || '').trim()
+  const m = t.match(/sync=([\w-]{16,64})/) || t.match(/^([\w-]{16,64})$/)
+  return m ? m[1] : null
+}
+
+function saveCode(code) {
+  if (readMeta().code !== code) writeMeta({ code, base: null, version: 0 })
+}
+
 function takeCodeFromLink() {
-  const m = location.hash.match(/sync=([\w-]{16,64})/)
-  if (!m) return
-  const meta = readMeta()
-  if (meta.code !== m[1]) writeMeta({ code: m[1], base: null, version: 0 })
+  const code = parseSyncCode(location.hash)
+  if (!code) return
+  saveCode(code)
   history.replaceState(null, '', location.pathname + location.search)
 }
+
+// For the "paste your sync link" box. Returns false if the text has no code in it.
+export function connectSync(text) {
+  const code = parseSyncCode(text)
+  if (!code) return false
+  saveCode(code)
+  startSync()
+  return true
+}
+
+export function syncStatus() {
+  const { code, syncedAt } = readMeta()
+  return { on: !!code, syncedAt: syncedAt || null }
+}
+
+let started = false
 
 export function startSync() {
   takeCodeFromLink()
   const { code } = readMeta()
-  if (!code) return
+  if (!code || started) return
+  started = true
 
   const url = `/api/state?code=${encodeURIComponent(code)}`
   const api = {
@@ -55,7 +82,7 @@ export function startSync() {
         getLocal: () => useAppStore.getState(),
         setLocal: s => { applying = true; useAppStore.setState(s); applying = false },
         getMeta: () => readMeta(),
-        setMeta: m => writeMeta({ ...readMeta(), ...m }),
+        setMeta: m => writeMeta({ ...readMeta(), ...m, syncedAt: new Date().toISOString() }),
       })
       if (res.pending) again = true
     } catch (e) {

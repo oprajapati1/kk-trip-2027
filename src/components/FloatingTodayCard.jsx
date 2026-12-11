@@ -7,6 +7,7 @@ import { useCriticalRef } from '../hooks/useCriticalRef'
 import { TRIP } from '../data/trip'
 import { DAILY_LOCATIONS } from '../data/dailyLocations'
 import CurrencyWidget from './CurrencyWidget'
+import SyncRow from './SyncRow'
 
 // Little card over the map: which day it is, the one confirmation number she needs now,
 // a light/dark switch, and (tapped open) the first stop plus the money converter.
@@ -68,6 +69,7 @@ export default function FloatingTodayCard() {
 
         {expanded && (
           <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${theme.border}` }} onClick={e => e.stopPropagation()}>
+            <SyncRow />
             {todayData?.pins[0] && (
               <div style={{ marginBottom: 10 }}>
                 <div style={{ fontSize: 12, color: theme.muted }}>First stop</div>

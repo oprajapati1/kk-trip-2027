@@ -121,3 +121,10 @@ describe('syncOnce', () => {
 function bind(d) {
   return { getLocal: () => d.getLocal(), setLocal: s => d.setLocal(s), getMeta: () => d.getMeta(), setMeta: m => d.setMeta(m) }
 }
+
+describe('parseSyncCode (pasting the link into the app)', async () => {
+  const { parseSyncCode } = await import('../sync/startSync')
+  it('reads the code from the whole link', () => expect(parseSyncCode('https://kk-trip-2027.vercel.app/#sync=QZLVG1Vfg-BF6ED7Ltrkdw')).toBe('QZLVG1Vfg-BF6ED7Ltrkdw'))
+  it('accepts just the code, with spaces around it', () => expect(parseSyncCode('  QZLVG1Vfg-BF6ED7Ltrkdw ')).toBe('QZLVG1Vfg-BF6ED7Ltrkdw'))
+  it('rejects junk', () => { expect(parseSyncCode('hello')).toBe(null); expect(parseSyncCode('')).toBe(null) })
+})
