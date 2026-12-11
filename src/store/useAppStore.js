@@ -26,6 +26,11 @@ function seedTodos() {
 // Merge seed bookings with persisted ones: her edited seeds win by id, unedited seeds always come
 // from the current BOOKING_SEED (so seed fixes reach her), deleted seeds stay deleted, and her own
 // bookings are appended.
+// What a brand-new install starts with (the sync uses it as a new device's starting point).
+export function starterState() {
+  return { todos: seedTodos(), packing: {}, budget: [], journal: [], bookings: mergeBookings([]), deletedSeedIds: [], rainDays: {}, appliedPlanUpdates: ALL_PLAN_UPDATE_IDS }
+}
+
 export function mergeBookings(persisted, deletedSeedIds = []) {
   const persistedArr = Array.isArray(persisted) ? persisted.filter(Boolean) : []
   const deleted = new Set(Array.isArray(deletedSeedIds) ? deletedSeedIds : [])
